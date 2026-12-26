@@ -27,3 +27,6 @@ tools/badge-server/logs/
 tools/badge-firebase/.firebase/
 tools/badge-firebase/functions/node_modules/
 tools/badge-firebase/functions/.env
+
+# Keep bundled inbuilt extensions tracked in git
+!base/app/src/main/assets/bundled_extensions/*.zip
