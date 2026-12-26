@@ -131,6 +131,8 @@ android {
             // -PoverDev: the optimised build under the dev app's id, to measure the speed of a
             // beta on the test phone without replacing the signed beta installed there.
             if (findProperty("overDev") != null && !automixLab) {
+                applicationIdSuffix = ".debug"
+                versionNameSuffix = "+${rootProject.extra["reveraGitCommit"]}"
                 manifestPlaceholders["appLabel"] = "IMA dev"
             }
             // The Mix Lab stays drivable from the CLI in its optimised build, as in its debug one.
