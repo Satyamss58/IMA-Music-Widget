@@ -25,7 +25,7 @@ enum class PrefetchMode(val key: String) {
     companion object {
         const val MIN_DEPTH = 1
         const val MAX_DEPTH = 3
-        const val DEFAULT_DEPTH = 2
+        const val DEFAULT_DEPTH = 3
         val DEPTH_CHOICES = listOf(1, 2, 3)
 
         fun parse(raw: String?): PrefetchMode =

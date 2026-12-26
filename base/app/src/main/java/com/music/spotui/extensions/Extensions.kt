@@ -992,7 +992,7 @@ object Extensions {
         if (!isReady) return null
         val attempt = attempts.start(track.id, track.title, ahead)
         // None had it a moment ago: not asked again (a queue reaching it, a replay, a resume).
-        if (only == null && misses.skips(track.id, ahead)) {
+        if (only == null && (misses.skips(track.id, ahead) || (!ahead && misses.skips(track.id, ahead = true)))) {
             AppLog.d("audio: ${track.title}${if (ahead) " (ahead)" else ""} not asked again: no extension had it under a minute ago")
             attempts.update(attempt) { it.copy(fallback = "Spotify: no extension had it under a minute ago, not asked again") }
             return null
@@ -1115,7 +1115,7 @@ object Extensions {
     }
 
     /** No extension had [trackId] under a minute ago, when it was to start: it is not asked again. */
-    fun missedLately(trackId: String): Boolean = misses.skips(trackId, ahead = false)
+    fun missedLately(trackId: String): Boolean = misses.skips(trackId, ahead = false) || misses.skips(trackId, ahead = true)
 
     fun streamingPolicyChanged() = resetMisses()
 

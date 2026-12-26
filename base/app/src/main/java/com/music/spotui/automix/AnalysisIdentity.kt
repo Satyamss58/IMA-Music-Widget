@@ -31,9 +31,15 @@ internal object AnalysisIdentity {
 
     fun file(uri: String, size: Long, modifiedAt: Long): String = "$uri|$size|$modifiedAt"
 
-    private val signedParameter = Regex("([?&](?:amp;)?(?:token|sig|signature|expires|policy|key-pair-id|hdnts|X-Amz-[^=\\s]+)=)[^&\\s\"<>]*", RegexOption.IGNORE_CASE)
+    private val signedParameter = Regex("([?&](?:amp;)?(?:token|sig|signature|expire|expires|policy|key-pair-id|hdnts|hdnea|__hdnea__|hmac|auth|st|exp|acl|X-Amz-[^=\\s]+)=)[^&\\s\"<>]*", RegexOption.IGNORE_CASE)
+    private val saavnEdgeHost = Regex("^https?://[^/]+\\.(?:cdnsrv\\.jio\\.com|saavncdn\\.com)/(?:jiosaavn\\.cdn\\.jio\\.com/)?", RegexOption.IGNORE_CASE)
 
-    private fun stableAddress(value: String): String = signedParameter.replace(value) { it.groupValues[1] }
+    private fun stableAddress(value: String): String {
+        if (saavnEdgeHost.containsMatchIn(value)) {
+            return saavnEdgeHost.replace(value.substringBefore('?'), "https://aac.saavncdn.com/")
+        }
+        return signedParameter.replace(value) { it.groupValues[1] }
+    }
 
     /** Read once on the worker, never for every player tick. Preserve media paths and non-auth parameters. */
     private fun manifestIdentity(encoded: String): String = runCatching {
