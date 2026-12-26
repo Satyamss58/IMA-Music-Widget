@@ -81,6 +81,8 @@ class QueuePrefetcher(
     private val onNetworkLoad: () -> Unit = {},
     private val clockMs: () -> Long = System::currentTimeMillis,
     private val delayFn: suspend (Long) -> Unit = { ms -> delay(ms) },
+    private val steadyDelayMs: Long = STEADY_DELAY_MS,
+    private val rapidSkipDelayMs: Long = RAPID_SKIP_DELAY_MS,
 ) {
     private val lock = Any()
     private var job: Job? = null
@@ -124,7 +126,7 @@ class QueuePrefetcher(
             val rapid = lastScheduleMs != 0L && (now - lastScheduleMs) < RAPID_SKIP_WINDOW_MS
             rapidSkipStreak = if (rapid) (rapidSkipStreak + 1).coerceAtMost(MAX_RAPID_STREAK) else 0
             lastScheduleMs = now
-            startDelayMs = if (rapidSkipStreak > 0) RAPID_SKIP_DELAY_MS else STEADY_DELAY_MS
+            startDelayMs = if (rapidSkipStreak > 0) rapidSkipDelayMs else steadyDelayMs
             activeKeys = targetKeys
             val launched = scope.launch {
                 try {

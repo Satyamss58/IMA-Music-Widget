@@ -340,8 +340,8 @@ class QueuePrefetcherTest {
 
     @Test
     fun prefetchModeParsingAndClamping() {
-        assertEquals(PrefetchMode.WIFI_ONLY, PrefetchMode.parse(null))
-        assertEquals(PrefetchMode.WIFI_ONLY, PrefetchMode.parse("unknown"))
+        assertEquals(PrefetchMode.ALWAYS, PrefetchMode.parse(null))
+        assertEquals(PrefetchMode.ALWAYS, PrefetchMode.parse("unknown"))
         assertEquals(PrefetchMode.OFF, PrefetchMode.parse("off"))
         assertEquals(PrefetchMode.ALWAYS, PrefetchMode.parse("always"))
 

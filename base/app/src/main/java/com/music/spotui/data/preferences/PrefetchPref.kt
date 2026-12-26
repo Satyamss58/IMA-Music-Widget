@@ -29,7 +29,7 @@ enum class PrefetchMode(val key: String) {
         val DEPTH_CHOICES = listOf(1, 2, 3)
 
         fun parse(raw: String?): PrefetchMode =
-            entries.firstOrNull { it.key == raw } ?: WIFI_ONLY
+            entries.firstOrNull { it.key == raw } ?: ALWAYS
 
         fun clampDepth(value: Int): Int = value.coerceIn(MIN_DEPTH, MAX_DEPTH)
     }
