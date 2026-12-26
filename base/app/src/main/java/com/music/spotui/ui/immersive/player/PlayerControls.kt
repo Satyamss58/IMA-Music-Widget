@@ -636,9 +636,9 @@ private fun PlaybackQualityBadge(
     if (stream != null) {
         val isLossy = stream.source?.equals("Lossy", true) == true
         QualityBadgeRow(
-            text = stringResource(if (isLossy) R.string.player_badge_lossy else R.string.player_badge_high_quality),
-            iconPainter = if (isLossy) null else rememberVectorPainter(Icons.Rounded.Headphones),
-            iconSize = if (isLossy) Dp.Unspecified else 13.dp,
+            text = stringResource(if (isLossy) R.string.player_badge_lossy else R.string.player_badge_very_high),
+            iconPainter = if (isLossy) null else painterResource(R.drawable.ic_bc_lossless),
+            iconSize = Dp.Unspecified,
             animated = false,
             modifier = clickableModifier,
         )

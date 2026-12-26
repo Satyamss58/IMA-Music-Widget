@@ -334,7 +334,7 @@ fun QualitySheet(onDismiss: () -> Unit) {
     val qualityUri = SongPlayer.nowPlaying.value.uri
     val hiResLabel = stringResource(R.string.player_badge_hi_res_lossless)
     val losslessLabel = stringResource(R.string.player_badge_lossless)
-    val highQualityLabel = stringResource(R.string.player_badge_high_quality)
+    val highQualityLabel = stringResource(R.string.player_badge_very_high)
     val lossyLabel = stringResource(R.string.player_badge_lossy)
     val now by androidx.compose.runtime.produceState<String?>(null, local, answers, qualityUri) {
         value = if (local) {
