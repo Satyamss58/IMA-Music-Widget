@@ -113,7 +113,7 @@ internal object ExtensionStartup {
     /** Partitions enabled extensions into startup priority phases, preserving deterministic order. */
     fun partitionPhases(
         extensions: List<InstalledExtension>,
-        isBuiltin: (String) -> Boolean = { false },
+        isBuiltin: (String) -> Boolean = { it.startsWith("app.revera.builtin.lyrics.") },
     ): Phases {
         val enabled = extensions.filter { it.enabled }.sortedBy { e ->
             when {
@@ -160,7 +160,7 @@ internal object ExtensionStartup {
         batcher: ProvidedRefreshBatcher,
         maxConcurrency: Int = defaultConcurrency(),
         dispatcher: CoroutineDispatcher = Dispatchers.IO,
-        isBuiltin: (String) -> Boolean = { false },
+        isBuiltin: (String) -> Boolean = { it.startsWith("app.revera.builtin.lyrics.") },
         startOne: suspend (InstalledExtension) -> Unit,
         onAudioReady: () -> Unit,
         onBuiltinsReady: () -> Unit,
