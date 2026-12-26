@@ -154,7 +154,7 @@ object Extensions {
     private val _provided = MutableStateFlow(Provided())
     /** The same, read by [hasAudioSource], [hasDownloadSource] and [hasLyrics]: a screen calling them is drawn again when it changes. */
     private val providedState = androidx.compose.runtime.mutableStateOf(Provided())
-    private val providedLock = Any()
+    private val providedBatcher = ProvidedRefreshBatcher(::recomputeProvided)
 
     private val runtimes = ConcurrentHashMap<String, ExtensionRuntime>()
     internal val packages = ConcurrentHashMap<String, ExtensionPackage>()
@@ -185,20 +185,14 @@ object Extensions {
             // One after the other, their sources asked only once all are loaded: a cold start is busy enough.
             // The audio sources first, then downloads and lyrics, then the rest: a song asked at launch
             // waits for the audio sources only, not for a slow extension of another kind before them.
-            val on = _registry.value.extensions.filter { it.enabled }.sortedBy {
-                when {
-                    Action.AUDIO_SOURCE.key in it.granted -> 0
-                    Action.DOWNLOAD_SOURCE.key in it.granted -> 1
-                    Action.LYRICS_PROVIDE.key in it.granted -> 2
-                    else -> 3
-                }
-            }
-            val (audio, rest) = on.partition { Action.AUDIO_SOURCE.key in it.granted }
-            audio.forEach { start(it, probe = false) }
-            audioStarted.complete(Unit)
-            rest.forEach { start(it, probe = false) }
-            started.complete(Unit)
-            refreshProvided()
+            ExtensionStartup.startAll(
+                extensions = _registry.value.extensions,
+                batcher = providedBatcher,
+                startOne = { start(it, probe = false) },
+                onAudioReady = { audioStarted.complete(Unit) },
+                onBuiltinsReady = {},
+                onAllReady = { started.complete(Unit) },
+            )
             probeAll()
             ExtensionUpdates.daily()
         }
@@ -217,18 +211,21 @@ object Extensions {
      */
     private fun refreshProvided() {
         if (!isReady) return
-        synchronized(providedLock) {
-            val now = Provided(
-                providing(Hook.AUDIO_SOURCE).map { it.first }, providing(Hook.DOWNLOAD_SOURCE).map { it.first },
-                providing(Hook.LYRICS).map { it.first }, started.isCompleted,
-                romanize = providing(Hook.LYRICS_ROMANIZE).map { it.first },
-                artwork = providing(Hook.ARTWORK).map { it.first },
-            )
-            if (now == _provided.value) return
-            if (now.audio != _provided.value.audio || now.download != _provided.value.download) resetMisses()
-            _provided.value = now
-            providedState.value = now
-        }
+        providedBatcher.request()
+    }
+
+    private fun recomputeProvided() {
+        if (!isReady) return
+        val now = Provided(
+            providing(Hook.AUDIO_SOURCE).map { it.first }, providing(Hook.DOWNLOAD_SOURCE).map { it.first },
+            providing(Hook.LYRICS).map { it.first }, started.isCompleted,
+            romanize = providing(Hook.LYRICS_ROMANIZE).map { it.first },
+            artwork = providing(Hook.ARTWORK).map { it.first },
+        )
+        if (now == _provided.value) return
+        if (now.audio != _provided.value.audio || now.download != _provided.value.download) resetMisses()
+        _provided.value = now
+        providedState.value = now
     }
 
     private fun watchProvided() = scope.launch {
@@ -1309,7 +1306,13 @@ object Extensions {
         _statuses.value = health.inactiveNow()
     }
 
-    private fun probeAll() = runtimes.forEach { (id, rt) -> scope.launch { probe(id, rt) } }
+    private fun probeAll() {
+        val entries = runtimes.entries.toList()
+        if (entries.isEmpty()) return
+        scope.launch {
+            providedBatcher.suspendBatch { ExtensionStartup.runBounded(entries) { (id, rt) -> probe(id, rt) } }
+        }
+    }
 
     /**
      * Before [hook] is asked: its extensions probed [STATUS_EVERY_MS] ago or more are probed again.
