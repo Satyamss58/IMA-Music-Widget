@@ -2276,7 +2276,8 @@ object SongPlayer {
                 sourceOrder == Extensions.sourceLine(app.myspoti.extensions.Action.AUDIO_SOURCE)
 
             fun sameItem(a: PlayerState?, b: PlayerState?): Boolean = a != null && b != null &&
-                a.item?.uri == uri && b.item?.uri == uri && a.item?.uid == b.item?.uid && a.contextUri == b.contextUri
+                a.item?.uri == uri && b.item?.uri == uri &&
+                (!continueCurrent || (a.item?.uid == b.item?.uid && a.contextUri == b.contextUri))
 
             try {
                 spotifyFirstRoute(
@@ -2337,6 +2338,7 @@ object SongPlayer {
                                     api.player.state.value?.takeIf { sameItem(paused, it) && it.isPaused }?.positionMs
                                 } else null
                             }
+                            if (position == null) AppLog.d("audio: Spotify-first handoff aborted (owns=${ownsRequest()}, same=${sameItem(state, api.player.state.value)}, paused=${api.player.state.value?.isPaused})")
                             if (position == null && ownsRequest() && sameItem(state, api.player.state.value)) {
                                 // The command may have landed without a timely confirmation. Put
                                 // Spotify back in charge only if this request still owns transport.
@@ -2376,7 +2378,14 @@ object SongPlayer {
             current.item?.uid == before.item?.uid && current.contextUri == before.contextUri
 
     private suspend fun confirmedSpotifySilence(spotify: app.myspoti.spotify.SpotifyPlayer): Boolean = try {
-        spotify.outputPausedForHandoff()
+        var silent = spotify.outputPausedForHandoff()
+        var tries = 0
+        while (!silent && tries < 10) {
+            kotlinx.coroutines.delay(40L)
+            silent = spotify.outputPausedForHandoff()
+            tries++
+        }
+        silent
     } catch (e: kotlinx.coroutines.CancellationException) { throw e }
     catch (_: Exception) { false }
 
