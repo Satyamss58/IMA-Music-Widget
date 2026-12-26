@@ -155,9 +155,6 @@ android {
             isUniversalApk = true
         }
     }
-    androidResources {
-        localeFilters += listOf("af", "am", "ar", "ar-EG", "ar-MA", "ar-SA", "az", "bg", "bn", "bs", "ca", "cs", "da", "de", "el", "en", "en-GB", "es", "es-AR", "es-MX", "et", "eu", "fa", "fi", "fr", "fr-CA", "gl", "gu", "hi", "hr", "hu", "in", "is", "it", "iw", "ja", "kn", "ko", "lt", "lv", "mk", "ml", "mr", "ms", "nb", "ne", "nl", "or", "pa", "pa-IN", "pa-PK", "pl", "pt", "pt-BR", "pt-PT", "ro", "ru", "sk", "sl", "sr", "sv", "sw", "ta", "te", "th", "tl", "tr", "uk", "ur", "vi", "zh", "zh-HK", "zh-TW", "zu")
-    }
     dependenciesInfo {
         includeInApk = false
         includeInBundle = false
