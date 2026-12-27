@@ -210,27 +210,27 @@
 
 ## 1.0.0
 
-- 🎉 **Myspoti is now Orpheon**, the name the community chose. It installs as a new app next to Myspoti: sign in again and add your extensions back, then Myspoti can go. Myspoti 2.4.1 offers to install it. The icon is a placeholder until the real one is made.
-- 🔗 **Sign in a computer from its QR code** with the phone's camera, and the first launch asks which music account you use (Spotify, YouTube Music or none) before any sign in.
-- 🎧 **Smoother listening**: the mirror of your plays on Spotify stays on its song (no more jumping back to the playlist's song or pausing by itself), the music pauses again for calls and other apps, and an extension's song no longer cuts off when the extension switches to another version of the file.
-- 🔋 **Less battery**: the Spotify mirror is no longer decoded when it is muted, and the song's Canvas video gives its decoder back while the app is in the background.
-- 🎛️ **AutoMix**: the player's motion after a mix plays smoothly.
-- 🎬 **Music videos** are found again on phones (they never were in the previous builds).
-- 💬 **Genius** can be turned off in Settings, Lyrics: nothing is asked of Genius then.
-- 🛠️ **Fixes**: the player's controls stay in place on a phone held upright, a queue song carried past the top of the list goes to its head, the Classic search hint sits after the magnifier, the search cursor no longer shows through the player, "Not on Spotify" only when Spotify said so, and the Immersive invitation is not shown again right after the first launch.
+- **Myspoti is now Orpheon**, the name the community chose. It installs as a new app next to Myspoti: sign in again and add your extensions back, then Myspoti can go. Myspoti 2.4.1 offers to install it. The icon is a placeholder until the real one is made.
+- **Sign in a computer from its QR code** with the phone's camera, and the first launch asks which music account you use (Spotify, YouTube Music or none) before any sign in.
+- **Smoother listening**: the mirror of your plays on Spotify stays on its song (no more jumping back to the playlist's song or pausing by itself), the music pauses again for calls and other apps, and an extension's song no longer cuts off when the extension switches to another version of the file.
+- **Less battery**: the Spotify mirror is no longer decoded when it is muted, and the song's Canvas video gives its decoder back while the app is in the background.
+- **AutoMix**: the player's motion after a mix plays smoothly.
+- **Music videos** are found again on phones (they never were in the previous builds).
+- **Genius** can be turned off in Settings, Lyrics: nothing is asked of Genius then.
+- **Fixes**: the player's controls stay in place on a phone held upright, a queue song carried past the top of the list goes to its head, the Classic search hint sits after the magnifier, the search cursor no longer shows through the player, "Not on Spotify" only when Spotify said so, and the Immersive invitation is not shown again right after the first launch.
 
 ## 2.4.0
 
-- 🎧 **AutoMix**: two decks and a whole-song analysis mix the next song in on the beat, in both players, with a new engine that plans each transition: where the next song comes in, for how long and how the sound changes hands (you can turn it off in Settings). Next can do a real mix too (Settings: Cut, Quick mix or Real mix). Faster analysis, a faster start after leaving the app, a gentler tempo lock, and the speed coming back to normal slowly.
-- 📺 **Android TV**: Myspoti is in the TV launcher, with a short version for the remote (Library, Liked Songs, Search and the player).
-- 🔔 **New releases** of the artists you follow in a notification (Settings, on by default), and a **What's New** page behind a bell on Home.
+- **AutoMix**: two decks and a whole-song analysis mix the next song in on the beat, in both players, with a new engine that plans each transition: where the next song comes in, for how long and how the sound changes hands (you can turn it off in Settings). Next can do a real mix too (Settings: Cut, Quick mix or Real mix). Faster analysis, a faster start after leaving the app, a gentler tempo lock, and the speed coming back to normal slowly.
+- **Android TV**: Myspoti is in the TV launcher, with a short version for the remote (Library, Liked Songs, Search and the player).
+- **New releases** of the artists you follow in a notification (Settings, on by default), and a **What's New** page behind a bell on Home.
 - 🈁 **Romanized lyrics** read apart from a translation, and extensions can now provide them.
-- ⏭️ **The next song kept ready**: songs from audio-source extensions go through the media cache (256 MB by default) and the next one is read whole ahead off mobile data, so it plays through a dropped network.
-- 👥 **Several Spotify accounts**, a **Friends** tab, **Jam** joined by link or QR, **Live Radio**, voice search, SponsorBlock for podcasts, spatial audio, and your own playlists reordered by hand.
-- 💿 **Share an album** from its menu; a guide to extensions linked from the Extensions page.
-- ⚡ **Faster**: the client token kept across launches, lists read four pages at a time, a source's status checked behind the song instead of before it, the audio sources started first at launch, and covers that wait for slow networks.
-- 🛠️ **Fixes**: seeking in the Immersive player after a song change no longer skips to the next song; shuffle on a long extension list no longer freezes the app; a song stuck at 0:10 on a stale token reloads instead of retrying for minutes; resuming with Tidal or another source after a relaunch; Podcasts and Documentaries no longer empty; Home refreshed; the birth month at sign-up; a soundbar's volume left alone (#159); the dark search field (#157); the tab bar's glass while changing tabs (#172); music paused during a phone call; playlists picker no longer loading for a minute (#145); Android Auto and Bluetooth controls (#142, #151); and the bugs reported on Discord and Reddit.
-- 🌍 Translations of everything new.
+- ⏭**The next song kept ready**: songs from audio-source extensions go through the media cache (256 MB by default) and the next one is read whole ahead off mobile data, so it plays through a dropped network.
+- **Several Spotify accounts**, a **Friends** tab, **Jam** joined by link or QR, **Live Radio**, voice search, SponsorBlock for podcasts, spatial audio, and your own playlists reordered by hand.
+- **Share an album** from its menu; a guide to extensions linked from the Extensions page.
+- **Faster**: the client token kept across launches, lists read four pages at a time, a source's status checked behind the song instead of before it, the audio sources started first at launch, and covers that wait for slow networks.
+- **Fixes**: seeking in the Immersive player after a song change no longer skips to the next song; shuffle on a long extension list no longer freezes the app; a song stuck at 0:10 on a stale token reloads instead of retrying for minutes; resuming with Tidal or another source after a relaunch; Podcasts and Documentaries no longer empty; Home refreshed; the birth month at sign-up; a soundbar's volume left alone (#159); the dark search field (#157); the tab bar's glass while changing tabs (#172); music paused during a phone call; playlists picker no longer loading for a minute (#145); Android Auto and Bluetooth controls (#142, #151); and the bugs reported on Discord and Reddit.
+- Translations of everything new.
 
 - **AutoMix**: two decks, a whole-song analysis, and plan-based transitions on by default for the beat blend style, with a switch in Settings (see `docs/automix/`). The largest speed change of a locked mix is 9.5 %. The mixes' EQ is applied, the player's page is kept on a cold start, and the analyses wait for it.
 - **What's New** page behind a bell on Home (PR #162, andreiP4). **`lyrics-romanize` hook** for extensions (PR #165, Illumye), and romanizations set apart from translations (PR #166, Illumye).
@@ -241,19 +241,19 @@
 
 ## 2.3.0
 
-- 🔁 **Repeat the song for good** is back, with Repeat once as a fourth mode.
-- 🔀 **Myspoti shuffle** (Settings, Playback, off by default): every song of the list once, in a really random order, before any comes back.
-- 🎚️ **Equalizer**, playback speed and skip silence for extension, downloaded and device songs, and **Stats for nerds** in the player's menu.
-- 🧩 **Extensions bring their own settings** to Playback and Downloads: the first source of the order shows its own (its quality, per network), and an extension above Spotify replaces Spotify's quality settings there.
-- 🎛️ **Switch the source from the player**: the quality sheet lists Spotify and your audio extensions; the one you pick plays this song at the same spot and the next ones, until Myspoti restarts, with Back to my order.
-- 📚 **Library**: a By me filter, a Podcasts filter with every show you follow, and New episodes of them.
-- 🎤 **Lyric translation** in the Immersive player; the liked star and the download mark on Immersive song rows.
-- ⬇️ **Downloads and Spotify**: a downloaded song also plays muted on Spotify when you are online, so it counts and your devices see it (Settings, Playback); likes made offline are kept per account and sent as soon as Spotify answers; deleting downloads while they play no longer stops playback.
-- 📺 **Chromecast** plays Spotify songs too, through Spotify's own receiver.
-- 🏠 **Liked Songs** first in Home's shortcuts; switches in Settings, Display to hide the player's lyrics preview, its source line or its capsule; the keyboard closes when you tap a search result; a tap on an installed extension in the store opens its full page.
-- 🛠️ **Fixes**: no run of skips or the wrong song after an ad, a pause during an ad stays a pause, a tap on the title opens the album for every song, playback on a locked Samsung explained in Settings, and the issues found by a code audit (downloads never removed when the app reads a backup index, safer file writes, stale page answers ignored, masked secrets in the diagnostic, a hardened Cast server and updater).
-- 📦 **One APK per phone architecture** (arm64-v8a, armeabi-v7a), lighter to download: the in app update takes yours, and Obtainium users set the new APK filter from the README.
-- 🌍 **Brazilian Portuguese**, and translations of everything new.
+- **Repeat the song for good** is back, with Repeat once as a fourth mode.
+- **Myspoti shuffle** (Settings, Playback, off by default): every song of the list once, in a really random order, before any comes back.
+- **Equalizer**, playback speed and skip silence for extension, downloaded and device songs, and **Stats for nerds** in the player's menu.
+- **Extensions bring their own settings** to Playback and Downloads: the first source of the order shows its own (its quality, per network), and an extension above Spotify replaces Spotify's quality settings there.
+- **Switch the source from the player**: the quality sheet lists Spotify and your audio extensions; the one you pick plays this song at the same spot and the next ones, until Myspoti restarts, with Back to my order.
+- **Library**: a By me filter, a Podcasts filter with every show you follow, and New episodes of them.
+- **Lyric translation** in the Immersive player; the liked star and the download mark on Immersive song rows.
+- ⬇**Downloads and Spotify**: a downloaded song also plays muted on Spotify when you are online, so it counts and your devices see it (Settings, Playback); likes made offline are kept per account and sent as soon as Spotify answers; deleting downloads while they play no longer stops playback.
+- **Chromecast** plays Spotify songs too, through Spotify's own receiver.
+- **Liked Songs** first in Home's shortcuts; switches in Settings, Display to hide the player's lyrics preview, its source line or its capsule; the keyboard closes when you tap a search result; a tap on an installed extension in the store opens its full page.
+- **Fixes**: no run of skips or the wrong song after an ad, a pause during an ad stays a pause, a tap on the title opens the album for every song, playback on a locked Samsung explained in Settings, and the issues found by a code audit (downloads never removed when the app reads a backup index, safer file writes, stale page answers ignored, masked secrets in the diagnostic, a hardened Cast server and updater).
+- **One APK per phone architecture** (arm64-v8a, armeabi-v7a), lighter to download: the in app update takes yours, and Obtainium users set the new APK filter from the README.
+- **Brazilian Portuguese**, and translations of everything new.
 
 - **Repeat**: four modes again (off, all, the song for good, the song once), on Spotify, extension, downloaded and device songs; the mode chosen on an extension song is kept.
 - **Myspoti shuffle** (opt-in): the whole list drawn once (Fisher-Yates, every page loaded first), the tapped song first, the order sent to the page with Spotify's shuffle off; songs tapped or queued go next; a free account that imposes Spotify's shuffle keeps it, with a notice.
@@ -275,19 +275,19 @@
 
 ## 2.2.0
 
-- 📺 **Chromecast** for extension, downloaded and device songs, without Google Play Services: Cast devices show up in the device picker and the song streams from your phone over your network.
-- 📱 **Tablets, foldables and Samsung DeX**: a navigation rail in Classic, a side-by-side bar in Immersive, more grid columns, two-pane players, free rotation, resizable windows and keyboard shortcuts.
-- 🚗 **Android Auto**: Home, Library and Downloads tabs with artwork, search, Start radio, and downloaded songs that play offline.
-- 🎬 **Canvas in the Immersive player**: the song's clip plays behind the player and the cover opens into it.
-- 🎙️ **Podcasts**: unplayed first or hide played, New marks on fresh episodes, played ticks and progress bars, and new releases of followed shows open the show.
-- ➕ **Queue whole lists**: Play next and Add to queue for playlists, albums and Liked Songs. With an extension source, your queue follows on Spotify.
-- 🎤 **Lyrics**: tap a word to play from that word, lyrics from another catalogue no longer drift, and Genius notes in Immersive.
-- 🔁 **Repeat once**, and repeat one restarts at 0:00 on extension songs.
-- 🔊 **Smoother sound**: no click on skips and pauses, and a crossfade that really fades, extension, downloaded and device songs included.
-- 💾 **Downloads belong to their account**: signing out puts them aside, signing back in brings them back.
-- 🛡️ **Safer extensions**: their streams and downloads cannot reach your local network, every redirect is checked, Connect works with them below Android 13, and their errors are clearer.
-- 🛠️ **Fixes**: the liked heart is right after a restart and after a like made in the official app; the audio source line no longer pushes the title up; shuffle and repeat always in reach in the Immersive player, with a landscape layout; clickable links in descriptions; song count next to a playlist's duration; artist releases in full date order; Spotify local files in playlists; and the bugs reported on Discord.
-- 🌍 Translations of everything new.
+- **Chromecast** for extension, downloaded and device songs, without Google Play Services: Cast devices show up in the device picker and the song streams from your phone over your network.
+- **Tablets, foldables and Samsung DeX**: a navigation rail in Classic, a side-by-side bar in Immersive, more grid columns, two-pane players, free rotation, resizable windows and keyboard shortcuts.
+- **Android Auto**: Home, Library and Downloads tabs with artwork, search, Start radio, and downloaded songs that play offline.
+- **Canvas in the Immersive player**: the song's clip plays behind the player and the cover opens into it.
+- **Podcasts**: unplayed first or hide played, New marks on fresh episodes, played ticks and progress bars, and new releases of followed shows open the show.
+- **Queue whole lists**: Play next and Add to queue for playlists, albums and Liked Songs. With an extension source, your queue follows on Spotify.
+- **Lyrics**: tap a word to play from that word, lyrics from another catalogue no longer drift, and Genius notes in Immersive.
+- **Repeat once**, and repeat one restarts at 0:00 on extension songs.
+- **Smoother sound**: no click on skips and pauses, and a crossfade that really fades, extension, downloaded and device songs included.
+- **Downloads belong to their account**: signing out puts them aside, signing back in brings them back.
+- **Safer extensions**: their streams and downloads cannot reach your local network, every redirect is checked, Connect works with them below Android 13, and their errors are clearer.
+- **Fixes**: the liked heart is right after a restart and after a like made in the official app; the audio source line no longer pushes the title up; shuffle and repeat always in reach in the Immersive player, with a landscape layout; clickable links in descriptions; song count next to a playlist's duration; artist releases in full date order; Spotify local files in playlists; and the bugs reported on Discord.
+- Translations of everything new.
 
 - **Chromecast without Google Play Services** for extension, downloaded and device songs: Cast devices in the device picker, a small CastV2 sender on the Default Media Receiver, songs served from the phone on the LAN behind a per-session token with Range support; Cast closes the connections it serves when it stops. Cast audio devices get the speaker icon in Connect.
 - **Large screens**: window size classes, a navigation rail in Classic and a side-by-side floating bar in Immersive, more grid columns and centred pages, two-pane players, free orientation, resizable DeX windows, keyboard playback shortcuts.
@@ -309,20 +309,20 @@
 
 The first stable release since 2.0.1, with everything from the 2.0.2 betas (their notes are below) and more.
 
-- ✨ **New Immersive look** (optional, Apple-Music-like): Liquid Glass bars that fold away when you scroll, animated player and lyrics, glass sheets, and its own pages for albums, folders, local playlists, extensions and podcast episodes. Switch in Settings, Display; Classic stays the default. Each look keeps its own **accent colour** and shows only its own settings.
-- 🧩 **Extensions**: audio and download sources are extensions now, ordered as you like with Spotify among them, found on GitHub, GitLab and Codeberg. Safer: public hosts only, new permissions need your OK, a crash no longer takes the app down.
-- 📱 **Spotify Connect with extension sources**: when an extension plays a Spotify song, the phone stays a Connect device. The official Spotify apps and your other devices see it and control it, and the song counts on Spotify through a real muted play at low quality. Turn it off in Settings if you prefer to save data and battery.
-- 📊 **Plays count on Spotify**, Recents included. **Listening stats** and **friend activity**.
-- 👥 **Collaborative playlists**: leave one, or manage it as the owner.
-- 🚫 **Fewer "Spotify refused to play this"** (402) and no songs skipping on their own; better ad blocking (more ad hosts, ads found by their metadata, reloads that stay silent).
-- 🔀 **Shuffle in Immersive** goes through shuffle, smart shuffle and off, as in Classic.
-- 🔎 **A song played from search** goes on with related songs, no longer with your Liked Songs.
-- 📻 **Radios**: the playing-from header and the song title open the right page and album.
-- 👋 **New onboarding**: how Myspoti works, then what extensions are and where to find them (shown once after the update too).
-- 👆 **Easier taps**: wider back and profile buttons, and the glass bars no longer let taps through to the page.
-- 🎧 **Headphones and car**: 15 s skips for podcasts, Android Auto that keeps playing, background playback that keeps running.
-- ⚡ **Faster and lighter**: pages and Liked Songs kept on the phone, cached lyrics and searches, a smaller image cache, smoother lists and animations, Remove animations honoured everywhere.
-- 🌍 **More languages**: Chinese, Russian, Polish, Turkish, Indonesian, and Spanish for Argentina and Mexico.
+- **New Immersive look** (optional, Apple-Music-like): Liquid Glass bars that fold away when you scroll, animated player and lyrics, glass sheets, and its own pages for albums, folders, local playlists, extensions and podcast episodes. Switch in Settings, Display; Classic stays the default. Each look keeps its own **accent colour** and shows only its own settings.
+- **Extensions**: audio and download sources are extensions now, ordered as you like with Spotify among them, found on GitHub, GitLab and Codeberg. Safer: public hosts only, new permissions need your OK, a crash no longer takes the app down.
+- **Spotify Connect with extension sources**: when an extension plays a Spotify song, the phone stays a Connect device. The official Spotify apps and your other devices see it and control it, and the song counts on Spotify through a real muted play at low quality. Turn it off in Settings if you prefer to save data and battery.
+- **Plays count on Spotify**, Recents included. **Listening stats** and **friend activity**.
+- **Collaborative playlists**: leave one, or manage it as the owner.
+- **Fewer "Spotify refused to play this"** (402) and no songs skipping on their own; better ad blocking (more ad hosts, ads found by their metadata, reloads that stay silent).
+- **Shuffle in Immersive** goes through shuffle, smart shuffle and off, as in Classic.
+- **A song played from search** goes on with related songs, no longer with your Liked Songs.
+- **Radios**: the playing-from header and the song title open the right page and album.
+- **New onboarding**: how Myspoti works, then what extensions are and where to find them (shown once after the update too).
+- **Easier taps**: wider back and profile buttons, and the glass bars no longer let taps through to the page.
+- **Headphones and car**: 15 s skips for podcasts, Android Auto that keeps playing, background playback that keeps running.
+- **Faster and lighter**: pages and Liked Songs kept on the phone, cached lyrics and searches, a smaller image cache, smoother lists and animations, Remove animations honoured everywhere.
+- **More languages**: Chinese, Russian, Polish, Turkish, Indonesian, and Spanish for Argentina and Mexico.
 
 Stable release of the 2.0.2 betas (see [release notes](#changelog) for their notes), plus:
 
@@ -340,92 +340,92 @@ Stable release of the 2.0.2 betas (see [release notes](#changelog) for their not
 
 ## 2.0.2-beta.8
 
-- 🎚️ **Source order** (Settings, Playback and Downloads): put your audio and download sources in the order you want; each song is asked from top to bottom. Spotify has its own place too, first if you like. Each source shows only what matters, details on a tap. Installing a second source no longer clashes with the first.
-- 🔄 **Updates**: a Check now button in Settings, About, and the app looks more often (at most once an hour, again 10 min after a failed check).
-- 💎 **Liquid Glass** on the top bar of every tab, with a rounded bottom; the blur follows tab changes live. Fixes going back from a playlist that stayed on the playlist.
-- ↕️ **Immersive queue**: a dropped song goes straight to its place, without jumping back first.
-- 🎙️ **Podcasts**: the headphone next and previous buttons skip 15 s forward and back (Settings, Playback).
-- 📖 **Genius** song meanings in the Immersive look.
-- 🔒 **Safer extensions**: network calls limited to public hosts, an update that asks for more needs your OK, Spotify writes granted one by one, an extension crash no longer takes the app down.
-- 🌍 More texts translated.
+- **Source order** (Settings, Playback and Downloads): put your audio and download sources in the order you want; each song is asked from top to bottom. Spotify has its own place too, first if you like. Each source shows only what matters, details on a tap. Installing a second source no longer clashes with the first.
+- **Updates**: a Check now button in Settings, About, and the app looks more often (at most once an hour, again 10 min after a failed check).
+- **Liquid Glass** on the top bar of every tab, with a rounded bottom; the blur follows tab changes live. Fixes going back from a playlist that stayed on the playlist.
+- ↕**Immersive queue**: a dropped song goes straight to its place, without jumping back first.
+- **Podcasts**: the headphone next and previous buttons skip 15 s forward and back (Settings, Playback).
+- **Genius** song meanings in the Immersive look.
+- **Safer extensions**: network calls limited to public hosts, an update that asks for more needs your OK, Spotify writes granted one by one, an extension crash no longer takes the app down.
+- More texts translated.
 
 ## 2.0.2-beta.7
 
-- 💎 **Real Liquid Glass** (Immersive): lens refraction, specular rim and a live blur of what scrolls behind, now also on phones with system window blurs off (Android 13+; live blur on Android 12). Softer springs and press feedback across the look.
-- ⏭️ **Songs skipping on their own**: when Spotify drops several songs in a row, the app stops and tells you instead of chaining through your queue. Diagnostic reports now say why every song changed.
-- ↕️ **Immersive queue**: dragged songs stay where you drop them, move between "Next in queue" and "Next from", and the list scrolls at the edges.
-- 🖼️ **Sharp covers in Immersive** after opening the lyrics.
-- 🎨 **Accent colour** now applies to the Immersive look; no more click sound in its full-screen player; lyrics follow the song after a skip.
-- ⏮️ **Previous** goes back a song instead of restarting it when tapped right after a skip.
-- 🔁 **Reopening the app** brings back the song from an extension or a download, its queue and position.
-- ✖️ **Clear button** in search fields.
+- **Real Liquid Glass** (Immersive): lens refraction, specular rim and a live blur of what scrolls behind, now also on phones with system window blurs off (Android 13+; live blur on Android 12). Softer springs and press feedback across the look.
+- ⏭**Songs skipping on their own**: when Spotify drops several songs in a row, the app stops and tells you instead of chaining through your queue. Diagnostic reports now say why every song changed.
+- ↕**Immersive queue**: dragged songs stay where you drop them, move between "Next in queue" and "Next from", and the list scrolls at the edges.
+- **Sharp covers in Immersive** after opening the lyrics.
+- **Accent colour** now applies to the Immersive look; no more click sound in its full-screen player; lyrics follow the song after a skip.
+- ⏮**Previous** goes back a song instead of restarting it when tapped right after a skip.
+- **Reopening the app** brings back the song from an extension or a download, its queue and position.
+- **Clear button** in search fields.
 
 ## 2.0.2-beta.6
 
-- 🔔 **Update popup fixed**: it shows as soon as the app knows about the update, a stray tap no longer closes it, and after "Later" the update stays in Settings, About.
-- 🗂️ **Settings in tabs** (classic look): Playback, Downloads, Appearance, Extensions, About. About shows your version and the update when there is one.
-- 🧩 **Extensions**: Refresh really refreshes now (no stale cache, real errors, update check of installed extensions). Extensions are also found and installed from **GitLab** and **Codeberg** (topic `myspoti-extension`). Uninstall an extension right from the list (trash icon), which now also clears its sign in and cache.
-- 🚗 **Android Auto**: playback started from the car no longer stops after a few seconds, and the car's buttons keep working.
-- 🔀 **Real crossfade** for songs played from extensions, downloads and device files (Settings, Playback). Spotify streams keep their fade out and in.
-- 🖼️ **Sharp covers everywhere**: notification, lock screen, Android Auto, share card. Fixes a crash at playback start (#77).
-- ✨ **Immersive look**: drag songs to reorder the queue, and the "playing from" source line is no longer cut off.
+- **Update popup fixed**: it shows as soon as the app knows about the update, a stray tap no longer closes it, and after "Later" the update stays in Settings, About.
+- **Settings in tabs** (classic look): Playback, Downloads, Appearance, Extensions, About. About shows your version and the update when there is one.
+- **Extensions**: Refresh really refreshes now (no stale cache, real errors, update check of installed extensions). Extensions are also found and installed from **GitLab** and **Codeberg** (topic `myspoti-extension`). Uninstall an extension right from the list (trash icon), which now also clears its sign in and cache.
+- **Android Auto**: playback started from the car no longer stops after a few seconds, and the car's buttons keep working.
+- **Real crossfade** for songs played from extensions, downloads and device files (Settings, Playback). Spotify streams keep their fade out and in.
+- **Sharp covers everywhere**: notification, lock screen, Android Auto, share card. Fixes a crash at playback start (#77).
+- **Immersive look**: drag songs to reorder the queue, and the "playing from" source line is no longer cut off.
 
 ## 2.0.2-beta.5
 
-- ✨ **New Immersive look** (optional, Apple-Music-like): glass tab bar and mini player that fold away when you scroll, animated player and lyrics, grouped Settings, glass sheets (Spotify Connect, queue, quality…). Offered at the first open after the update; switch any time in Settings, Display. Classic stays the default.
-- 🎤 **Lyrics** (Immersive): the new line loses its blur the moment it becomes current.
-- 🖼️ **Sharp covers** in the player: the large image instead of a stretched thumbnail.
-- 🎧 **Background playback**: the player keeps running when you switch apps or turn the screen off.
-- 🚫 **"Spotify refused to play this" (402)**: commands sent like the browser's, a Chromium network retry after a refusal, and no more ghost copy of this phone among your devices. Still refused? Please send a diagnostic report from this version: it now opens with a short summary of the cause.
-- ⏭️ **No more songs skipping on their own** when Spotify limits audio licences: the app waits instead of asking again.
-- 🧹 **Lighter diagnostic reports**: a third shorter, without the repeated lines.
+- **New Immersive look** (optional, Apple-Music-like): glass tab bar and mini player that fold away when you scroll, animated player and lyrics, grouped Settings, glass sheets (Spotify Connect, queue, quality…). Offered at the first open after the update; switch any time in Settings, Display. Classic stays the default.
+- **Lyrics** (Immersive): the new line loses its blur the moment it becomes current.
+- **Sharp covers** in the player: the large image instead of a stretched thumbnail.
+- **Background playback**: the player keeps running when you switch apps or turn the screen off.
+- **"Spotify refused to play this" (402)**: commands sent like the browser's, a Chromium network retry after a refusal, and no more ghost copy of this phone among your devices. Still refused? Please send a diagnostic report from this version: it now opens with a short summary of the cause.
+- ⏭**No more songs skipping on their own** when Spotify limits audio licences: the app waits instead of asking again.
+- **Lighter diagnostic reports**: a third shorter, without the repeated lines.
 
 ## 2.0.2-beta.4
 
-- 🧩 **Download sources are extensions now**: the app no longer carries any download source. Install a download-source extension (Settings, Extensions) and downloads work as before: checked, encrypted, kept in Myspoti. Without one, downloads say so.
-- 🔌 **For extension authors**: the `download-source` hook, `playback` events (start, progress, pause, resume, seek, skip, end) and `spotify.raw.request` (docs/extensions/API.md).
-- 📊 **Plays now count on Spotify**: once the device is registered, the play reports (melody) leave from the app itself.
-- 👥 **Collaborative playlists, owner side**: remove someone as a collaborator or from the playlist, or stop the collab (with a warning). Invitation links stay valid until they expire.
-- 💾 **No save button** on your own playlists.
-- ➕ **Add a playlist or album to another playlist**, with the choice of what to do about duplicates.
-- 🗂️ **Library filter chips**: playlists, artists, albums, songs.
-- 🌍 **Chinese, Russian and Polish**.
-- 📈 **Listening stats**: top artists and tracks (4 weeks, 6 months, year), minutes per week counted on the phone, a "your #N artist" badge, and **friend activity**.
-- 🎬 **Music videos**: a switch to turn them off, and **picture-in-picture** for clips.
-- 🎧 **Songs played by an audio-source extension**: the player shows which extension plays and the quality it announces, the song shows at once with its large cover, lyrics, Canvas and like button, and the queue works as with Spotify (Play next, Add to queue, the song's radio after the last song). A song no extension has plays on Spotify instead of being skipped, and the next one goes back to the extension.
-- ⚡ **Faster starts with extensions**: the next song is prepared during the current one, and a source that is slow or down is left sooner.
-- 🩺 **Extensions say whether their source answers**: one that does not is shown inactive and skipped until it answers again. The extensions screens are simpler.
-- 📴 **Likes and additions made offline** are sent when the network is back.
+- **Download sources are extensions now**: the app no longer carries any download source. Install a download-source extension (Settings, Extensions) and downloads work as before: checked, encrypted, kept in Myspoti. Without one, downloads say so.
+- **For extension authors**: the `download-source` hook, `playback` events (start, progress, pause, resume, seek, skip, end) and `spotify.raw.request` (docs/extensions/API.md).
+- **Plays now count on Spotify**: once the device is registered, the play reports (melody) leave from the app itself.
+- **Collaborative playlists, owner side**: remove someone as a collaborator or from the playlist, or stop the collab (with a warning). Invitation links stay valid until they expire.
+- **No save button** on your own playlists.
+- **Add a playlist or album to another playlist**, with the choice of what to do about duplicates.
+- **Library filter chips**: playlists, artists, albums, songs.
+- **Chinese, Russian and Polish**.
+- **Listening stats**: top artists and tracks (4 weeks, 6 months, year), minutes per week counted on the phone, a "your #N artist" badge, and **friend activity**.
+- **Music videos**: a switch to turn them off, and **picture-in-picture** for clips.
+- **Songs played by an audio-source extension**: the player shows which extension plays and the quality it announces, the song shows at once with its large cover, lyrics, Canvas and like button, and the queue works as with Spotify (Play next, Add to queue, the song's radio after the last song). A song no extension has plays on Spotify instead of being skipped, and the next one goes back to the extension.
+- **Faster starts with extensions**: the next song is prepared during the current one, and a source that is slow or down is left sooner.
+- **Extensions say whether their source answers**: one that does not is shown inactive and skipped until it answers again. The extensions screens are simpler.
+- **Likes and additions made offline** are sent when the network is back.
 
 ## 2.0.2-beta.3
 
-- 👋 **Leave a collaborative playlist** you joined, from the playlist's menu, like on the web player.
-- ⬇️ **Downloaded playlists play from your phone**: picking a song in a fully downloaded list plays its file, online too, instead of streaming it again.
-- 🩺 **"Spotify refused to play this"**: the diagnostic report now says much more about why Spotify refuses. If it happens to you, please send a report from this version.
+- **Leave a collaborative playlist** you joined, from the playlist's menu, like on the web player.
+- ⬇**Downloaded playlists play from your phone**: picking a song in a fully downloaded list plays its file, online too, instead of streaming it again.
+- **"Spotify refused to play this"**: the diagnostic report now says much more about why Spotify refuses. If it happens to you, please send a report from this version.
 
 ## 2.0.2-beta.2
 
-- 🎵 **Playback works again**: beta.1 could leave Spotify's player without a device ("Device not found"), so nothing played. The page now starts exactly like in 2.0.1: the play reports leave from the page again, and the check for protected audio runs only after a play fails.
+- **Playback works again**: beta.1 could leave Spotify's player without a device ("Device not found"), so nothing played. The page now starts exactly like in 2.0.1: the play reports leave from the page again, and the check for protected audio runs only after a play fails.
 - Everything else from beta.1 stays (Recents, refused plays, ads, Connect, repeat, sign in, downloads, Android Auto, playlists, font).
 
 ## 2.0.2-beta.1
 
-- 📊 **Your plays count on Spotify**: the report of what you really listened to now leaves from the app like the playback itself, so normal plays should reach your Recents and your Wrapped. Recents also no longer hides a play whose playlist or album row was not announced.
-- 🎵 **"Spotify refused to play this"**: a play Spotify acknowledges but never starts now goes on to the fallbacks instead of staying at 0:00.
-- 📺 **Ads**: a song left paused right after an ad break starts by itself.
-- 💻 **Spotify Connect**: while another device plays, Myspoti no longer seeks or skips on it, so the computer stops jumping tracks.
-- 🔁 **Repeat** keeps your choice after a new play or a reload.
-- 🔒 **No sound at all?** If your WebView cannot play protected audio, the app now says so and tells you to update Android System WebView and Chrome.
-- 🔑 **Sign-in**: a slow phone is no longer sent back to the login page in a loop.
-- ⬇️ **Downloads**: slowed, remastered and featured versions are found.
-- 🚗 **Android Auto** no longer freezes on big libraries (300 items per folder).
-- ❤️ **The + button** of other songs is no longer checked because an own playlist plays.
-- 🖼️ **Playlists without a cover** show the mosaic of their albums; big playlists show their controls sooner.
-- 🔤 **New font, Manrope**: Cyrillic and Greek text now uses the app's font.
+- **Your plays count on Spotify**: the report of what you really listened to now leaves from the app like the playback itself, so normal plays should reach your Recents and your Wrapped. Recents also no longer hides a play whose playlist or album row was not announced.
+- **"Spotify refused to play this"**: a play Spotify acknowledges but never starts now goes on to the fallbacks instead of staying at 0:00.
+- **Ads**: a song left paused right after an ad break starts by itself.
+- **Spotify Connect**: while another device plays, Myspoti no longer seeks or skips on it, so the computer stops jumping tracks.
+- **Repeat** keeps your choice after a new play or a reload.
+- **No sound at all?** If your WebView cannot play protected audio, the app now says so and tells you to update Android System WebView and Chrome.
+- **Sign-in**: a slow phone is no longer sent back to the login page in a loop.
+- ⬇**Downloads**: slowed, remastered and featured versions are found.
+- **Android Auto** no longer freezes on big libraries (300 items per folder).
+- **The + button** of other songs is no longer checked because an own playlist plays.
+- **Playlists without a cover** show the mosaic of their albums; big playlists show their controls sooner.
+- **New font, Manrope**: Cyrillic and Greek text now uses the app's font.
 
 ## 2.0.1
 
-- 🎵 **"Spotify refused to play this"**: on the accounts where Spotify refused every play (free accounts on some phones and in some countries), a refused command is now sent again the way other web-player apps send it, and playback keeps going that way when it works. If it still refuses, please send a new diagnostic report: it now says which way was tried.
+- **"Spotify refused to play this"**: on the accounts where Spotify refused every play (free accounts on some phones and in some countries), a refused command is now sent again the way other web-player apps send it, and playback keeps going that way when it works. If it still refuses, please send a new diagnostic report: it now says which way was tried.
 
 - **402 `COMMAND_FAILED` on every play** (free accounts: Xiaomi Redmi 13 / Indonesia, Samsung A32 / Belarus, issue #55): the same accounts play in Spotui, which sends the Connect commands from the page itself, while Myspoti relays them through OkHttp. A relayed play or transfer answered 402 is now sent once more with the page's own `fetch`; if that one is accepted, the page's commands keep going that way, and only while something plays (checked 10 s later: a command sent from the page can be acknowledged and never delivered). Both refused: the refusal steps run as before. The diagnostic logs the retry's status and whether the page's way was kept.
 
@@ -433,16 +433,16 @@ Stable release of the 2.0.2 betas (see [release notes](#changelog) for their not
 
 Myspoti 2.0 is a new app, rebuilt from the ground up: Spotify with no ads and with lossless downloads, on a free account.
 
-- 🚫 **No ads, on a free account**: the ad breaks of Spotify's own player are switched off at the source. Pick any song, skip as much as you want.
-- ⬇️ **Lossless downloads**: songs, albums, playlists and Liked Songs in FLAC (CD or 24-bit hi-res) or small AAC . the very recording, found by its ISRC on Tidal or Qobuz, encrypted on your phone. Downloaded playlists stay in step.
-- 🚀 **A new engine**: faster screens, quicker skips, and playback that recovers by itself.
-- 🎤 **Word-by-word lyrics** from several sources, with translation and **song meanings from Genius**.
-- 🎬 **Official music videos**, in sync, in full screen, silent or with the clip's own sound.
-- 👥 **Playlists**: create and edit them, **add songs** from a search, **collaborative playlists** with invites and who added what.
-- 🔀 **Smart Shuffle**, a draggable queue, crossfade, sleep timer.
-- 🎙️ **Podcasts and audiobooks**, with their own player and downloads.
-- 📷 **Spotify Codes** to share, profiles, Recents, Browse, New releases, Your recap, Jam, Android Auto.
-- 🌍 **7 languages**, in app updates, and a diagnostic report to send in one tap.
+- **No ads, on a free account**: the ad breaks of Spotify's own player are switched off at the source. Pick any song, skip as much as you want.
+- ⬇**Lossless downloads**: songs, albums, playlists and Liked Songs in FLAC (CD or 24-bit hi-res) or small AAC . the very recording, found by its ISRC on Tidal or Qobuz, encrypted on your phone. Downloaded playlists stay in step.
+- **A new engine**: faster screens, quicker skips, and playback that recovers by itself.
+- **Word-by-word lyrics** from several sources, with translation and **song meanings from Genius**.
+- **Official music videos**, in sync, in full screen, silent or with the clip's own sound.
+- **Playlists**: create and edit them, **add songs** from a search, **collaborative playlists** with invites and who added what.
+- **Smart Shuffle**, a draggable queue, crossfade, sleep timer.
+- **Podcasts and audiobooks**, with their own player and downloads.
+- **Spotify Codes** to share, profiles, Recents, Browse, New releases, Your recap, Jam, Android Auto.
+- **7 languages**, in app updates, and a diagnostic report to send in one tap.
 
 This release installs as **Myspoti**, next to Myspoti Beta if you have it.
 
@@ -559,7 +559,7 @@ A new engine, written from scratch, and a cleaner app on top of it.
 - **A song Spotify marks unavailable is still tried**, and if it really cannot play the app says « Not available in your region » instead of leaving a tap that does nothing.
 
 - **Podcasts download without SpotiFLAC and play like in the stock app**: an episode now downloads with a free account . the file is the **publisher's own plain MP3** (`passthroughUrl`, resolved right before each attempt), fetched in chunks with resume, checked (type, header, size), encrypted and kept in the offline store under `episode:<id>`. Spotify exclusives (`passthrough = NONE`, Widevine-encrypted) are **refused with a clear message**, DRM is never attempted. A queue of its own, one worker, resumed at start-up.
-- **Show and episode pages**: a header with the cover and its gradient, publisher/authors/narrators, rating, **Follow**, Episodes/Chapters and About tabs, newest/oldest sort, episode rows with "11 min left" and a "played" mark; the episode page has its actions (✓, download, share, ⋮, Play) and **"Mark as played / unplayed"**, written to the account's collection (so it follows you). An audiobook page is no longer empty: chapters plus authors and narrators.
+- **Show and episode pages**: a header with the cover and its gradient, publisher/authors/narrators, rating, **Follow**, Episodes/Chapters and About tabs, newest/oldest sort, episode rows with "11 min left" and a "played" mark; the episode page has its actions (, download, share, ⋮, Play) and **"Mark as played / unplayed"**, written to the account's collection (so it follows you). An audiobook page is no longer empty: chapters plus authors and narrators.
 - **A podcast player of its own**: −15 s / +15 s, speed 1 → 3×, a clock that toggles elapsed/remaining, sleep timer, no shuffle or repeat. Two causes of episodes stopping in the background are fixed: the autoplay guard paused episodes, and a resume the page ignored was never asked again.
 - **The stock app's gestures**: tapping the active tab again scrolls **Home** and **Your Library** (list and grid) back to the top without reloading, tapping **Search** again focuses the field; tapping the **cover** in the player switches to an **immersive full screen** (controls folded into a strip), undone by another tap . the quick swipe to the lyrics still works.
 - **Recents, as in the official app**: the entry leaves Your Library for the profile panel, under "Your recap". The page has a "Recents" header with back, **Music / Podcasts** pills, dated sections (Today, Yesterday, then the date) and rows **grouped by container** . "4 tracks played • EP • …", "9 tracks played • Playlist", "12 tracks added • Playlist" for Liked Songs (heart badge), an artist with their round picture, a Blend . 56 dp covers, a round chevron to **unfold** the container's tracks, a tap on the row to open it. The counts come from the page itself (groups, content type, "added" vs "played"), not a guess, and match the stock app's on the same account.
