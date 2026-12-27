@@ -751,7 +751,7 @@ fun ImmersivePlayer(
                 Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
                 Box(Modifier.fillMaxWidth().zIndex(2f)) {
                     ImaPlayerTopBar(
-                        subtitle = state.contextName.ifBlank { state.album },
+                        subtitle = state.contextName.ifBlank { state.album.takeUnless { it.equals(state.title, ignoreCase = true) }.orEmpty() },
                         showTitle = panel == Panel.NONE,
                         onClose = actions.close,
                         onMore = if (navController != null && state.song != null) ({ showMenu = true }) else null,
@@ -1348,8 +1348,20 @@ private fun PlayerControlsBlock(
         VolumeRow(volume)
         Spacer(Modifier.height(10.dp))
     }
+    val upNextQueue by com.music.spotui.di.SongPlayer.engineQueue
+    val upNextNow by com.music.spotui.di.SongPlayer.nowPlaying
+    val nextTrackTitle = (
+        upNextQueue.queued.firstOrNull()?.song?.title?.takeIf { it.isNotBlank() }
+            ?: upNextQueue.nextUp.firstOrNull()?.song?.title?.takeIf { it.isNotBlank() }
+            ?: upNextNow.next?.title?.takeIf { it.isNotBlank() }
+        ).orEmpty()
+    val upNextLabel = nextTrackTitle.ifBlank {
+        state.contextName.ifBlank {
+            state.album.takeUnless { it.equals(state.title, ignoreCase = true) }.orEmpty()
+        }
+    }
     ImaUpNextBar(
-        contextLabel = state.contextName.ifBlank { state.album },
+        contextLabel = upNextLabel,
         lyricsOpen = lyricsOpen,
         queueOpen = queueOpen,
         deviceActive = state.deviceName != null,

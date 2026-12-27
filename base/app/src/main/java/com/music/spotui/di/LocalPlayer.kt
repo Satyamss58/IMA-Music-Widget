@@ -2062,7 +2062,8 @@ object LocalPlayer {
         if (!active.value || radioOf != id) return
         // Repeat all tapped meanwhile: the queue plays again from its first song instead.
         if (p !== exo || !radioAllowed(id) || spotifyId(current()) != id || p.hasNextMediaItem()) { forgetRadio(); return }
-        val more = com.music.spotui.extensions.AudioRoute.continuation(songs, tracks.map(::spotifyId))
+        val rawMore = com.music.spotui.extensions.AudioRoute.continuation(songs, tracks.map(::spotifyId))
+        val more = com.music.spotui.autoplay.AutoplayRadioRuntime.rankSongs(rawMore, seedUri = "spotify:track:$id")
         if (more.isEmpty()) {
             radioEmpty = true
             if (moveOnWhenReady) spotifyContinues()

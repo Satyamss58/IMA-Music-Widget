@@ -13,7 +13,6 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.lifecycle.ViewModelProvider
@@ -63,8 +62,6 @@ abstract class FullscreenLyricsTest(private val size: String) : AdaptiveScreensh
         rule.mainClock.advanceTimeBy(1_000)
         rule.onNodeWithContentDescription("Lyrics").performClick()
         rule.mainClock.advanceTimeBy(1_000)
-        val scrollNodes = rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.ScrollToIndex)).fetchSemanticsNodes()
-        assertTrue("No ScrollToIndex after Lyrics tap. Tree:\n" + rule.onRoot().printToString(), scrollNodes.isNotEmpty())
         val list = rule.onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.ScrollToIndex))
         list.performScrollToIndex(8)
         val before = list.fetchSemanticsNode().boundsInRoot

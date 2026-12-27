@@ -1115,7 +1115,13 @@ object SongPlayer {
                 val ctx = fallbackContextUri.takeIf { (it.startsWith("spotify:playlist:") && !it.startsWith("spotify:playlist:37i9dQZF1E8")) || it.startsWith("spotify:album:") || it.startsWith("spotify:artist:") }
                 suspend fun pick(target: String): Pair<String, String>? {
                     val uri = kotlinx.coroutines.withTimeout(10_000L) { MyspotiRuntime.spotify.extras.radio(target) }?.takeIf { it.startsWith("spotify:playlist:") } ?: return null
-                    val first = kotlinx.coroutines.withTimeout(10_000L) { MyspotiRuntime.spotify.playlists.tracks(uri, 0, 30).items }.firstOrNull { it.uri != seedUri && it.uri.startsWith(SPOTIFY_TRACK_PREFIX) } ?: return null
+                    val items = kotlinx.coroutines.withTimeout(10_000L) { MyspotiRuntime.spotify.playlists.tracks(uri, 0, 30).items }
+                    val first = com.music.spotui.autoplay.AutoplayRadioRuntime.pickNext(
+                        items = items,
+                        seedUri = seedUri,
+                        uriOf = { it.uri },
+                        artistsOf = { it.artists.map { a -> a.name } },
+                    ) ?: items.firstOrNull { it.uri != seedUri && it.uri.startsWith(SPOTIFY_TRACK_PREFIX) } ?: return null
                     return uri to first.uri
                 }
                 val (radio, firstUri) = ctx?.let { runCatching { pick(it) }.getOrNull() } ?: pick(seedUri) ?: error("radio unavailable")
@@ -1212,6 +1218,15 @@ object SongPlayer {
         }
         val leftId = trackIdOf(_nowPlaying.value.uri)
         val trackChanged = uri != _nowPlaying.value.uri
+        if (trackChanged) {
+            val prevUri = _nowPlaying.value.uri
+            if (prevUri.startsWith(SPOTIFY_TRACK_PREFIX) && lengthBefore > 0L && predicted >= (lengthBefore * 0.75).toLong()) {
+                com.music.spotui.autoplay.AutoplayRadioRuntime.onCompletion(prevUri, boundState?.singer?.value.orEmpty())
+            }
+            if (uri.startsWith(SPOTIFY_TRACK_PREFIX)) {
+                com.music.spotui.autoplay.AutoplayRadioRuntime.markPlayed(uri)
+            }
+        }
         // Repeat once on a Spotify song: the page's repeat-track loops for good. The page seen
         // starting the song again is its one replay: repeat goes off there, and that replay ends
         // into the next song. Another song under repeat-track (a skip, a pick) cancels it.
@@ -3282,6 +3297,12 @@ object SongPlayer {
     fun next(by: String = "user") {
         Log.d(TAG, "next tapped")
         AppLog.d("next asked by $by")
+        com.music.spotui.autoplay.AutoplayRadioRuntime.onSkip(
+            uri = _nowPlaying.value.uri,
+            artistLabel = boundState?.singer?.value.orEmpty(),
+            positionMs = getCurrentPosition(),
+            durationMs = durationMs,
+        )
         userActed()
         Haptics.click()
         if (MixedPlaylistQueue.active) { MixedPlaylistQueue.step(forward = true); return }

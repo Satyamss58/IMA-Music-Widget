@@ -118,6 +118,7 @@ fun ImmersiveMiniPlayer(modifier: Modifier = Modifier) {
                 if (backdrop != null) {
                     base.immersiveLiquidGlass(shape = shape, page = backdrop)
                         .clip(shape)
+                        .background(Color(0xFF0E0E12).copy(alpha = 0.42f))
                         .background(Brush.horizontalGradient(listOf(artTint, Color.Transparent)))
                 } else {
                     base.clip(shape)
