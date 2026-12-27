@@ -124,9 +124,9 @@ private fun buildImaTracks(): List<TrackSpec> {
         )
     )
     return listOf(
-        TrackSpec(outerArc, start = 0.08f, dur = 0.64f, width = 6.4f, sparkRate = 0.75f),
-        TrackSpec(innerArc, start = 0.32f, dur = 0.56f, width = 6.2f, sparkRate = 0.65f),
-        TrackSpec(mainWave, start = 0.52f, dur = 1.20f, width = 14.2f, sparkRate = 1.30f)
+        TrackSpec(outerArc, start = 0.00f, dur = 0.64f, width = 6.4f, sparkRate = 0.75f),
+        TrackSpec(innerArc, start = 0.24f, dur = 0.56f, width = 6.2f, sparkRate = 0.65f),
+        TrackSpec(mainWave, start = 0.44f, dur = 1.20f, width = 14.2f, sparkRate = 1.30f)
     )
 }
 
@@ -228,7 +228,7 @@ fun ImaSplashOverlay(
                 prevNs = nowNs
                 elapsed = (nowNs - startNs) / 1_000_000_000f
 
-                if (elapsed >= 2.30f && isAppReady && fadeStartSec == null) {
+                if (elapsed >= 2.22f && isAppReady && fadeStartSec == null) {
                     fadeStartSec = elapsed
                 }
                 val fs = fadeStartSec
@@ -335,7 +335,7 @@ fun ImaSplashOverlay(
                     }
                 }
 
-                val sheenT = (elapsed - 1.78f) / 0.55f
+                val sheenT = (elapsed - 1.70f) / 0.55f
                 if (sheenT > 0f && sheenT < 1f) {
                     val sx = -40f + sheenT * 320f
                     val sheenBrush = Brush.linearGradient(
@@ -442,6 +442,8 @@ fun ImaSplashOverlay(
 }
 
 private var imaSplashShownThisProcess = false
+
+internal fun shouldPlayImaColdStartSplash(): Boolean = !imaSplashShownThisProcess
 
 @Composable
 internal fun ImaColdStartSplash(enabled: Boolean) {

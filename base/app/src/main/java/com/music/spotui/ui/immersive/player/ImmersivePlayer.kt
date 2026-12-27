@@ -138,6 +138,10 @@ import com.bumptech.glide.integration.compose.placeholder
 import com.music.spotui.ui.components.DevicesSheet
 import com.music.spotui.ui.immersive.sheets.ImmersiveSongOptionsSheet
 import com.music.spotui.ui.immersive.Immersive
+import com.music.spotui.ui.immersive.shell.LocalImmersiveBackdrop
+import com.music.spotui.ui.immersive.shell.backdrop.backdrops.layerBackdrop
+import com.music.spotui.ui.immersive.shell.rememberImmersiveBackdrop
+import com.music.spotui.ui.immersive.shell.rememberLiquidGlassActive
 import com.music.spotui.ui.immersive.lyrics.ImmersiveLyricsPanel
 import com.music.spotui.ui.immersive.lyrics.ImmersiveQueuePanel
 import com.music.spotui.ui.look.MeshGradientBackground
@@ -678,7 +682,11 @@ fun ImmersivePlayer(
         val landscape = window.playerSideBySide(maxWidth, maxHeight)
         val sidePane = window.large && maxWidth >= SIDE_PANE_MIN_WIDTH
         val playerWidth = maxWidth
-        PlayerBackdrop(palette, outgoingPalette, blend, state.coverUrl, shownCoverUrl, portrait = !landscape)
+        val playerBackdrop = rememberImmersiveBackdrop()
+        val playerGlassOn = rememberLiquidGlassActive()
+        Box(Modifier.fillMaxSize().then(if (playerGlassOn) Modifier.layerBackdrop(playerBackdrop) else Modifier)) {
+            PlayerBackdrop(palette, outgoingPalette, blend, state.coverUrl, shownCoverUrl, portrait = !landscape)
+        }
         if (canvasUrl != null) {
             com.music.spotui.ui.screens.CanvasVideo(
                 url = canvasUrl,
@@ -702,7 +710,7 @@ fun ImmersivePlayer(
             Box(Modifier.fillMaxSize().clickable(onClickLabel = stringResource(R.string.chrome_canvas_detail)) { canvasControls = true })
         } else {
         Box(Modifier.fillMaxSize().mixSqueeze(mixMotion)) {
-        CompositionLocalProvider(LocalPlayerTint provides tint) {
+        CompositionLocalProvider(LocalPlayerTint provides tint, LocalImmersiveBackdrop provides if (playerGlassOn) playerBackdrop else null) {
             if (landscape) LandscapePlayer(
                 state = state,
                 actions = actions,
@@ -744,6 +752,7 @@ fun ImmersivePlayer(
                 Box(Modifier.fillMaxWidth().zIndex(2f)) {
                     ImaPlayerTopBar(
                         subtitle = state.contextName.ifBlank { state.album },
+                        showTitle = panel == Panel.NONE,
                         onClose = actions.close,
                         onMore = if (navController != null && state.song != null) ({ showMenu = true }) else null,
                     )
@@ -1099,7 +1108,7 @@ private fun PlayerBackdrop(
 ) {
     val active = if (blend == null) palette else lerp(outgoing, palette, blend.progress())
     val ambient by animateColorAsState(
-        targetValue = (active.colors.firstOrNull() ?: Color(0xFF20242E)).copy(alpha = 0.24f),
+        targetValue = (active.colors.firstOrNull() ?: Color(0xFF20242E)).copy(alpha = 0.36f),
         animationSpec = tween(if (blend == null) 900 else 250),
         label = "imaPlayerAmbient",
     )

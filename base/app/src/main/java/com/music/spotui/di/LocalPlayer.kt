@@ -275,6 +275,11 @@ object LocalPlayer {
             // Casting: this player keeps the queue only, stopped; the song plays on the device.
             if (CastPlayback.active && state != Player.STATE_IDLE) { p.stop(); return }
             if (state == Player.STATE_READY) checkLength(p)
+            if (state == Player.STATE_BUFFERING && p.playWhenReady && p.currentPosition <= 500L) {
+                armZeroStallWatch(p)
+            } else {
+                handler.removeCallbacks(zeroStallWatch)
+            }
             // A station's server that closes the stream: a drop like any other, never "the end".
             val station = current()?.takeIf { it.isRadio }
             if (state == Player.STATE_ENDED && station != null) { reconnectRadio(p, station); return }
@@ -304,7 +309,7 @@ object LocalPlayer {
         override fun onTimelineChanged(timeline: androidx.media3.common.Timeline, reason: Int) = applyRepeat(p)
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             log("isPlaying $isPlaying at ${p.currentPosition} ms, vol=${p.volume}, sid=${p.audioSessionId}")
-            if (isPlaying) errors.played()
+            if (isPlaying) { errors.played(); handler.removeCallbacks(zeroStallWatch); zeroStallRetries = 0 }
             if (isPlaying) tick.run()
             // A station that plays on for a while has its reconnect tries back (see reconnectRadio).
             handler.removeCallbacks(radioSteady)
@@ -2353,6 +2358,30 @@ object LocalPlayer {
     }
 
     private const val LENGTH_GAP_MS = 2_000L
+    private const val ZERO_STALL_MS = 9_000L
+    private var zeroStallRetries = 0
+    private val zeroStallWatch = Runnable {
+        val p = exo ?: return@Runnable
+        if (!p.playWhenReady || p.playbackState != Player.STATE_BUFFERING || p.currentPosition > 500L) return@Runnable
+        val item = p.currentMediaItem?.localConfiguration?.uri ?: return@Runnable
+        if (item.scheme != com.music.spotui.extensions.ExtensionAudio.SCHEME || zeroStallRetries >= 1) return@Runnable
+        zeroStallRetries++
+        log("0:00 stall watchdog: re-resolving stream for ${current()?.title ?: item.lastPathSegment}")
+        prefetch.launch {
+            runCatching { com.music.spotui.extensions.ExtensionAudio.resolve(item, again = true) }
+            handler.post {
+                if (exo === p && p.currentMediaItem?.localConfiguration?.uri == item && p.playbackState == Player.STATE_BUFFERING) {
+                    p.seekTo(0L); p.prepare(); p.play()
+                }
+            }
+        }
+    }
+    private fun armZeroStallWatch(p: ExoPlayer) {
+        handler.removeCallbacks(zeroStallWatch)
+        if (p.currentMediaItem?.localConfiguration?.uri?.scheme == com.music.spotui.extensions.ExtensionAudio.SCHEME) {
+            handler.postDelayed(zeroStallWatch, ZERO_STALL_MS)
+        }
+    }
 
     private fun log(line: String) { AppLog.d("local: $line") }
 

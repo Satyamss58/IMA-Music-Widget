@@ -63,6 +63,8 @@ import com.music.spotui.ui.components.GlyphSwap
 import com.music.spotui.ui.components.LoadedFade
 import com.music.spotui.ui.components.RepeatIcons
 import com.music.spotui.ui.immersive.Immersive
+import com.music.spotui.ui.immersive.shell.LocalImmersiveBackdrop
+import com.music.spotui.ui.immersive.shell.immersiveLiquidGlass
 import kotlinx.coroutines.launch
 
 internal val IMA_TOP_BAR_HEIGHT = 56.dp
@@ -70,6 +72,7 @@ internal val IMA_TOP_BAR_HEIGHT = 56.dp
 @Composable
 internal fun ImaPlayerTopBar(
     subtitle: String,
+    showTitle: Boolean = true,
     onClose: () -> Unit,
     onMore: (() -> Unit)?,
 ) {
@@ -102,18 +105,20 @@ internal fun ImaPlayerTopBar(
             modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(
-                text = "Now Playing",
-                style = Immersive.Caption.copy(fontSize = 11.5.sp, color = Color.White.copy(alpha = 0.54f)),
-                maxLines = 1,
-            )
-            if (subtitle.isNotBlank()) {
+            if (showTitle) {
                 Text(
-                    text = subtitle,
-                    style = Immersive.BodyStrong.copy(fontSize = 14.sp, lineHeight = 18.sp, color = Color.White),
+                    text = "Now Playing",
+                    style = Immersive.Caption.copy(fontSize = 11.5.sp, color = Color.White.copy(alpha = 0.54f)),
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
                 )
+                if (subtitle.isNotBlank()) {
+                    Text(
+                        text = subtitle,
+                        style = Immersive.BodyStrong.copy(fontSize = 14.sp, lineHeight = 18.sp, color = Color.White),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
         if (onMore != null) {
@@ -359,9 +364,16 @@ internal fun ImaUpNextBar(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(Color.White.copy(alpha = 0.055f))
-            .border(1.dp, Color.White.copy(alpha = 0.07f), shape)
+            .let { base ->
+                val backdrop = LocalImmersiveBackdrop.current
+                if (backdrop != null) {
+                    base.immersiveLiquidGlass(shape = shape, page = backdrop)
+                } else {
+                    base.clip(shape)
+                        .background(Color.White.copy(alpha = 0.055f))
+                        .border(1.dp, Color.White.copy(alpha = 0.07f), shape)
+                }
+            }
             .padding(start = 14.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -379,11 +391,13 @@ internal fun ImaUpNextBar(
                     onToggleQueue()
                 },
         ) {
-            Text(
-                text = "Up next",
-                style = Immersive.Caption.copy(fontSize = 11.5.sp, color = Color.White.copy(alpha = 0.50f)),
-                maxLines = 1,
-            )
+            if (queueOpen || contextLabel.isNotBlank()) {
+                Text(
+                    text = "Up next",
+                    style = Immersive.Caption.copy(fontSize = 11.5.sp, color = Color.White.copy(alpha = 0.50f)),
+                    maxLines = 1,
+                )
+            }
             Text(
                 text = subText,
                 style = Immersive.BodyStrong.copy(fontSize = 13.5.sp, lineHeight = 18.sp, color = Color.White),

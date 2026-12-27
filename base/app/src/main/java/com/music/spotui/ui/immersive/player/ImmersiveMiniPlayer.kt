@@ -65,6 +65,8 @@ import com.music.spotui.di.Haptics
 import com.music.spotui.di.SongPlayer
 import com.music.spotui.ui.components.titleMarquee
 import com.music.spotui.ui.immersive.Immersive
+import com.music.spotui.ui.immersive.shell.LocalImmersiveBackdrop
+import com.music.spotui.ui.immersive.shell.immersiveLiquidGlass
 import com.music.spotui.ui.navigation.PlayerSheet
 import com.music.spotui.ui.viewmodel.PlayerViewModel
 import kotlinx.coroutines.CoroutineScope
@@ -111,10 +113,19 @@ fun ImmersiveMiniPlayer(modifier: Modifier = Modifier) {
             .height(MINI_HEIGHT)
             .onGloballyPositioned { PlayerSheet.miniTop = it.boundsInWindow().top }
             .miniPlayerGestures(dragX, swipeScope)
-            .clip(shape)
-            .background(Immersive.GlassFill)
-            .background(Brush.horizontalGradient(listOf(artTint, Color.Transparent)))
-            .border(1.dp, Immersive.GlassEdge, shape)
+            .let { base ->
+                val backdrop = LocalImmersiveBackdrop.current
+                if (backdrop != null) {
+                    base.immersiveLiquidGlass(shape = shape, page = backdrop)
+                        .clip(shape)
+                        .background(Brush.horizontalGradient(listOf(artTint, Color.Transparent)))
+                } else {
+                    base.clip(shape)
+                        .background(Immersive.GlassFill)
+                        .background(Brush.horizontalGradient(listOf(artTint, Color.Transparent)))
+                        .border(1.dp, Immersive.GlassEdge, shape)
+                }
+            }
             .clickable(interactionSource = capsuleSource, indication = null) { PlayerSheet.show() }
             .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
