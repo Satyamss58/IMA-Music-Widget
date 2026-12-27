@@ -233,6 +233,22 @@ fun ImmersiveHomeScreen(navController: NavController) {
                 }
             }
         }
+        // homeStatusScrim: soft top fade under status bar on scroll
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .background(
+                    Brush.verticalGradient(
+                        0.0f to Immersive.PageFill.copy(alpha = 0.96f),
+                        0.72f to Immersive.PageFill.copy(alpha = 0.78f),
+                        1.0f to Color.Transparent,
+                    )
+                )
+                .windowInsetsPadding(WindowInsets.statusBars),
+        ) {
+            Spacer(Modifier.height(14.dp))
+        }
     }
 }
 
@@ -288,22 +304,6 @@ private fun ShelfSection(navController: NavController, section: HomeSection, pla
                 }) else null,
                 showPlayBadge = true,
             )
-        }
-        // homeStatusScrim: soft top fade under status bar on scroll
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .fillMaxWidth()
-                .background(
-                    Brush.verticalGradient(
-                        0.0f to Immersive.PageFill.copy(alpha = 0.96f),
-                        0.72f to Immersive.PageFill.copy(alpha = 0.78f),
-                        1.0f to Color.Transparent,
-                    )
-                )
-                .windowInsetsPadding(WindowInsets.statusBars),
-        ) {
-            Spacer(Modifier.height(14.dp))
         }
     }
 }
