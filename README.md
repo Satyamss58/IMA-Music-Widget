@@ -3,7 +3,7 @@
 > Formerly **Revera AA**
 
 <p align="center">
-  <a href="https://github.com/hunter-pkg/Revera-AA/releases/download/v1.3.0/IMA-1.3.0-ARMv8.apk"><img src="https://img.shields.io/badge/DOWNLOAD_FOR_ALMOST_ALL_PHONES-ARMv8_APK-FF3B6B?style=for-the-badge&logo=android&logoColor=white" alt="Download ARMv8 APK"></a>
+  <a href="https://github.com/hunter-pkg/Revera-AA/releases/download/v1.3.0/IMA-1.3.0-ARMv8.apk"><img src="https://img.shields.io/badge/DOWNLOAD-LATEST_APK-D81B60?style=for-the-badge&logo=android&logoColor=white&labelColor=181A20" alt="Download Latest APK" width="285"></a>
   <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fadd%2Fhttps%3A%2F%2Fgithub.com%2Fhunter-pkg%2FRevera-AA"><img src="https://img.shields.io/badge/GET_IT_ON-Obtainium-8B5CF6?style=for-the-badge&logo=android&logoColor=white" alt="Get it on Obtainium"></a>
   <a href="https://hunter-pkg.github.io/IMA/"><img src="https://img.shields.io/badge/OFFICIAL_WEBSITE-400%2B_Cars_%26_Guide-0EA5E9?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Official Website"></a>
 </p>
@@ -52,7 +52,7 @@ Visit **[hunter-pkg.github.io/IMA](https://hunter-pkg.github.io/IMA/)** for dash
 
 ## Install in 1 Minute
 
-1. Tap **Download for Almost All Phones (ARMv8)** above (or grab [ARMv7](https://github.com/hunter-pkg/Revera-AA/releases/download/v1.3.0/IMA-1.3.0-ARMv7.apk), [Universal](https://github.com/hunter-pkg/Revera-AA/releases/download/v1.3.0/IMA-1.3.0-universal.apk), or [Android TV](https://github.com/hunter-pkg/Revera-AA/releases/download/v1.3.0/IMA-1.3.0-TV.apk)).
+1. Tap **Download Latest APK** above (or grab [ARMv7](https://github.com/hunter-pkg/Revera-AA/releases/download/v1.3.0/IMA-1.3.0-ARMv7.apk), [Universal](https://github.com/hunter-pkg/Revera-AA/releases/download/v1.3.0/IMA-1.3.0-universal.apk), or [Android TV](https://github.com/hunter-pkg/Revera-AA/releases/download/v1.3.0/IMA-1.3.0-TV.apk)).
 2. Install the APK, sign in to Spotify or YouTube Music, and set Battery usage to **Unrestricted**.
 3. If IMA does not appear on your car screen, open phone **Settings > Android Auto**, tap **Version** 10 times, open **3 dot menu > Developer settings**, enable **Unknown sources**, and reconnect.
 
@@ -60,7 +60,9 @@ Visit **[hunter-pkg.github.io/IMA](https://hunter-pkg.github.io/IMA/)** for dash
 
 Want the classic Spotify name and green icon on your phone and car screen? Add our companion patch repository **[hunter-pkg/revera-aa-morphe-patches](https://github.com/hunter-pkg/revera-aa-morphe-patches)** in Morphe Manager:
 
-<p><a href="https://morphe.software/add-source?github=hunter-pkg/revera-aa-morphe-patches&name=Spotify+%28IMA%29"><img src="https://img.shields.io/badge/ADD_TO_MORPHE-Spotify_Branding_Patch-FF3B6B?style=for-the-badge&logo=android&logoColor=white" alt="Add to Morphe"></a></p>
+<p><a href="https://morphe.software/add-source?github=hunter-pkg/revera-aa-morphe-patches&name=Spotify+%28IMA%29">
+  <img src="https://raw.githubusercontent.com/hunter-pkg/revera-aa-morphe-patches/main/.github/assets/add-to-morphe.svg" alt="Add to Morphe" height="48">
+</a></p>
 
 ## Supported Cars, Support & License
 
