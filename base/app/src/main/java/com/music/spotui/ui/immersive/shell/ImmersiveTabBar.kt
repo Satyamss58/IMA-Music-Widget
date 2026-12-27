@@ -88,10 +88,24 @@ internal val TabItems = listOf(Routes.Home, Routes.Search, Routes.Library, Route
 internal fun TabBarContent(selectedTab: String, onTabClick: (Routes) -> Unit, modifier: Modifier, docked: Boolean = true) {
     val currentOnTabClick by androidx.compose.runtime.rememberUpdatedState(onTabClick)
     val pillShape = RoundedCornerShape(18.dp)
+    val backdrop = LocalImmersiveBackdrop.current
     val containerMod = if (docked) {
-        modifier.fillMaxWidth().background(Immersive.Page.copy(alpha = 0.96f))
+        if (backdrop != null) {
+            modifier.fillMaxWidth().immersiveLiquidGlass(
+                shape = androidx.compose.ui.graphics.RectangleShape,
+                page = backdrop,
+                lens = false,
+                rim = false,
+            )
+        } else {
+            modifier.fillMaxWidth().background(Immersive.Page.copy(alpha = 0.92f))
+        }
     } else {
-        modifier.fillMaxWidth().clip(pillShape).background(Immersive.GlassFill).border(1.dp, Immersive.GlassEdge, pillShape)
+        if (backdrop != null) {
+            modifier.fillMaxWidth().immersiveLiquidGlass(shape = pillShape, page = backdrop)
+        } else {
+            modifier.fillMaxWidth().clip(pillShape).background(Immersive.GlassFill).border(1.dp, Immersive.GlassEdge, pillShape)
+        }
     }
     Column(modifier = containerMod) {
         if (docked) Box(Modifier.fillMaxWidth().height(1.dp).background(Immersive.Separator))

@@ -1107,18 +1107,17 @@ private fun PlayerBackdrop(
     portrait: Boolean = false,
 ) {
     val active = if (blend == null) palette else lerp(outgoing, palette, blend.progress())
-    val ambient by animateColorAsState(
-        targetValue = (active.colors.firstOrNull() ?: Color(0xFF20242E)).copy(alpha = 0.36f),
-        animationSpec = tween(if (blend == null) 900 else 250),
-        label = "imaPlayerAmbient",
+    MeshGradientBackground(
+        palette = active,
+        trackKey = trackKey,
+        colorFadeMillis = if (blend == null) 1200 else 250,
     )
-    Box(Modifier.fillMaxSize().background(Color(0xFF111318)))
     Box(
         Modifier.fillMaxSize().background(
             Brush.verticalGradient(
-                0.0f to ambient,
-                0.52f to Color(0xFF111318),
-                1.0f to Color(0xFF0E1014),
+                0.0f to Color(0xFF0E1014).copy(alpha = 0.30f),
+                0.55f to Color(0xFF0E1014).copy(alpha = 0.44f),
+                1.0f to Color(0xFF0E1014).copy(alpha = 0.36f),
             )
         )
     )

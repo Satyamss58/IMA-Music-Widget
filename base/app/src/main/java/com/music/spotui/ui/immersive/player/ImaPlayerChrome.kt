@@ -84,10 +84,11 @@ internal fun ImaPlayerTopBar(
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        val topBackdrop = LocalImmersiveBackdrop.current
         Box(
             modifier = Modifier
                 .size(40.dp)
-                .clip(CircleShape)
+                .let { if (topBackdrop != null) it.immersiveLiquidGlass(shape = CircleShape, page = topBackdrop) else it.clip(CircleShape) }
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button) {
                     Haptics.click()
                     onClose()
@@ -125,7 +126,7 @@ internal fun ImaPlayerTopBar(
             Box(
                 modifier = Modifier
                     .size(40.dp)
-                    .clip(CircleShape)
+                    .let { if (topBackdrop != null) it.immersiveLiquidGlass(shape = CircleShape, page = topBackdrop) else it.clip(CircleShape) }
                     .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button) {
                         Haptics.click()
                         onMore()
