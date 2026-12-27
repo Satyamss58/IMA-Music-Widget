@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://github.com/hunter-pkg/Revera-AA/releases/latest"><img src="https://badgen.net/github/release/hunter-pkg/Revera-AA?label=Latest%20Version&color=FF3B6B" alt="Latest Version"></a>
   <a href="https://github.com/hunter-pkg/Revera-AA/releases"><img src="https://badgen.net/github/assets-dl/hunter-pkg/Revera-AA?label=Total%20Downloads&color=0969DA" alt="Total Downloads"></a>
-  <img src="https://badgen.net/badge/Ads/100%25%20Ad%20Free/FF3B6B" alt="100% Ad Free">
+  <a><img src="https://badgen.net/badge/Ads/100%25%20Ad%20Free/FF3B6B" alt="100% Ad Free"></a>
   <a href="LICENSE"><img src="https://badgen.net/badge/License/GPL%203.0/2EA043" alt="GPL 3.0 License"></a>
 </p>
 
