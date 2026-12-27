@@ -13,6 +13,7 @@ object Graph {
 
     fun init(application: Application) {
         app = application
+        migrateV130Defaults(application)
         // The data saver first: on a metered network with it on, nothing may go out, not even the page.
         com.music.spotui.data.DataSaver.init(application)
         com.music.spotui.data.NetworkStatus.init(application)
@@ -59,4 +60,25 @@ object Graph {
     val api: Api by lazy { Api(app) }
     val repository: AppRepository by lazy { AppRepository(api) }
     val currentSongState: CurrentSongState by lazy { CurrentSongState() }
+
+    private fun migrateV130Defaults(application: Application) {
+        val prefs = application.getSharedPreferences("settings_prefs", android.content.Context.MODE_PRIVATE)
+        if (prefs.getBoolean("defaults_migrated_v130", false)) return
+        val edit = prefs.edit()
+            .putBoolean("defaults_migrated_v130", true)
+            .putString("prefetch_mode", "always")
+            .putInt("prefetch_depth", 3)
+            .putBoolean("wait_for_audio_extensions", true)
+            .putBoolean("auto_lossless", true)
+            .putBoolean("lossless_wifi_only", false)
+            .putBoolean("ytm_audio_source", false)
+            .putString("streaming_quality", "high")
+            .putString("streaming_quality_cellular", "high")
+        prefs.all.keys.forEach { k ->
+            if (k.startsWith("streaming_quality@") || k.startsWith("streaming_quality_cellular@")) {
+                edit.putString(k, "high")
+            }
+        }
+        edit.apply()
+    }
 }

@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.3.0
+• Faster startup and near instant track skipping with automatic 3 track preloading on Wi-Fi and mobile data.
+• Built in Ima-Flow audio source is now enabled by default for high quality streaming and offline downloads, with automatic Spotify fallback.
+• Nearly 50% smaller APK download size (~30 to 32 MB) with full support for older and newer Android phones.
+• Bug fixes and performance improvements.
+
+### Which file should I download?
+• **Most Android phones:** `IMA-1.3.0-ARMv8.apk`
+• **Older 32 bit phones:** `IMA-1.3.0-ARMv7.apk`
+• **Universal (all phones):** `IMA-1.3.0-universal.apk`
+• **Android TV:** `IMA-1.3.0-TV.apk`
+
 ## 1.2.2
 • Bug fixes and performance improvements.
 • Cleaner, simpler setup and welcome screen.

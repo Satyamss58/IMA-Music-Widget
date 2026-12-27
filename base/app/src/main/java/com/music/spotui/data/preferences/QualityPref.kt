@@ -24,7 +24,7 @@ enum class StreamingQuality(val level: String) {
     VERY_HIGH("very_high");
 
     companion object {
-        fun of(level: String?): StreamingQuality = entries.firstOrNull { it.level == level } ?: AUTO
+        fun of(level: String?): StreamingQuality = entries.firstOrNull { it.level == level } ?: HIGH
     }
 }
 
