@@ -222,6 +222,7 @@ class MainActivity : AppCompatActivity() {
                         if (inPip) {
                             if (pipSong) com.music.spotui.ui.components.PipSong() else com.music.spotui.ui.components.PipVideo()
                         }
+                        ImaColdStartSplash(enabled = !inPip)
                     }
                 } } }
             }

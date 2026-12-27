@@ -50,6 +50,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -105,12 +107,14 @@ internal fun ImaPlayerTopBar(
                 style = Immersive.Caption.copy(fontSize = 11.5.sp, color = Color.White.copy(alpha = 0.54f)),
                 maxLines = 1,
             )
-            Text(
-                text = subtitle,
-                style = Immersive.BodyStrong.copy(fontSize = 14.sp, lineHeight = 18.sp, color = Color.White),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            if (subtitle.isNotBlank()) {
+                Text(
+                    text = subtitle,
+                    style = Immersive.BodyStrong.copy(fontSize = 14.sp, lineHeight = 18.sp, color = Color.White),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
         if (onMore != null) {
             Box(
@@ -228,16 +232,18 @@ private fun PlayCircleButton(
         animationSpec = spring(dampingRatio = 0.62f, stiffness = 700f),
         label = "imaPlayCircleScale",
     )
+    val playDesc = stringResource(if (isPlaying) R.string.immersive_player_pause else R.string.immersive_player_play)
     Box(
         modifier = Modifier
             .size(circleSize)
             .graphicsLayer { scaleX = scale; scaleY = scale }
             .clip(CircleShape)
             .background(Color.White)
-            .clickable(interactionSource = src, indication = null, enabled = !isLoading, role = Role.Button) {
+            .clickable(interactionSource = src, indication = null, enabled = !isLoading) {
                 Haptics.click()
                 onClick()
-            },
+            }
+            .semantics { if (!isLoading) this.contentDescription = playDesc },
         contentAlignment = Alignment.Center,
     ) {
         LoadedFade(isLoading) { loading ->
@@ -247,7 +253,7 @@ private fun PlayCircleButton(
                 GlyphSwap(isPlaying) { playing ->
                     Icon(
                         imageVector = if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                        contentDescription = stringResource(if (playing) R.string.immersive_player_pause else R.string.immersive_player_play),
+                        contentDescription = null,
                         tint = Color(0xFF111318),
                         modifier = Modifier.size(iconSize),
                     )
@@ -422,19 +428,20 @@ private fun FooterIconBtn(
 ) {
     Box(
         modifier = Modifier
-            .size(38.dp)
+            .size(42.dp)
             .clip(CircleShape)
             .background(if (highlighted) Immersive.Accent.copy(alpha = 0.18f) else Color.Transparent)
             .then(if (enabled) Modifier else Modifier.alpha(0.30f))
-            .clickable(enabled = enabled, interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button) {
+            .clickable(enabled = enabled, interactionSource = remember { MutableInteractionSource() }, indication = null) {
                 Haptics.click()
                 onClick()
-            },
+            }
+            .semantics { this.contentDescription = contentDescription },
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             imageVector = icon,
-            contentDescription = contentDescription,
+            contentDescription = null,
             tint = if (highlighted) Immersive.Accent else Color.White.copy(alpha = 0.78f),
             modifier = Modifier.size(iconSize),
         )
