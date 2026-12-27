@@ -4,7 +4,7 @@ name: Android
 
 on:
   push:
-    branches: [master, main, "beta/**"]
+    branches: [master, main, "beta/**", beta-loss]
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
@@ -60,14 +60,30 @@ jobs:
           if-no-files-found: ignore
 
       - name: Debug APK
-        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') && github.ref != 'refs/heads/beta-loss' }}
         run: ./gradlew assembleDebug
 
+      - name: Optimized Beta APK (overDev)
+        if: ${{ github.ref == 'refs/heads/beta-loss' }}
+        run: |
+          ./gradlew assembleRelease -PoverDev \
+            --max-workers=2 \
+            -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g" \
+            -Dkotlin.daemon.jvmargs="-Xmx4g" \
+            -Pkotlin.daemon.jvmargs="-Xmx4g"
+
       - uses: actions/upload-artifact@v7
-        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') && github.ref != 'refs/heads/beta-loss' }}
         with:
           name: myspoti-debug
           path: base/app/build/outputs/apk/debug/*.apk
+          retention-days: 14
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ github.ref == 'refs/heads/beta-loss' }}
+        with:
+          name: myspoti-beta-release
+          path: base/app/build/outputs/apk/release/*.apk
           retention-days: 14
 
   release:

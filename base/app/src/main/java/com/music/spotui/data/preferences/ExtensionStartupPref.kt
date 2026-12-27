@@ -9,7 +9,7 @@ import androidx.compose.runtime.setValue
 object ExtensionStartupPref {
     private const val KEY = "wait_for_audio_extensions"
     var waitForExtensions by mutableStateOf(com.music.spotui.di.Graph.app
-        .getSharedPreferences("settings_prefs", Context.MODE_PRIVATE).getBoolean(KEY, false))
+        .getSharedPreferences("settings_prefs", Context.MODE_PRIVATE).getBoolean(KEY, true))
         private set
 
     fun set(context: Context, enabled: Boolean) {

@@ -154,7 +154,7 @@ object Extensions {
     private val _provided = MutableStateFlow(Provided())
     /** The same, read by [hasAudioSource], [hasDownloadSource] and [hasLyrics]: a screen calling them is drawn again when it changes. */
     private val providedState = androidx.compose.runtime.mutableStateOf(Provided())
-    private val providedLock = Any()
+    private val providedBatcher = ProvidedRefreshBatcher(::recomputeProvided)
 
     private val runtimes = ConcurrentHashMap<String, ExtensionRuntime>()
     internal val packages = ConcurrentHashMap<String, ExtensionPackage>()
@@ -179,25 +179,20 @@ object Extensions {
         CoroutineScope(SupervisorJob() + Dispatchers.Default).launch { guard.state.collect { if (it.isEmpty()) blocksTick.value++ } }
         scope.launch {
             // Nothing is ever installed without the prompt: a folder the old debug inbox left is dropped.
+            BundledExtensions.seedIfNeeded(ctx, dir)
             File(dir, "inbox").takeIf { it.exists() }?.deleteRecursively()
             ExtensionUpdates.readCachedBlocks()
             // One after the other, their sources asked only once all are loaded: a cold start is busy enough.
             // The audio sources first, then downloads and lyrics, then the rest: a song asked at launch
             // waits for the audio sources only, not for a slow extension of another kind before them.
-            val on = _registry.value.extensions.filter { it.enabled }.sortedBy {
-                when {
-                    Action.AUDIO_SOURCE.key in it.granted -> 0
-                    Action.DOWNLOAD_SOURCE.key in it.granted -> 1
-                    Action.LYRICS_PROVIDE.key in it.granted -> 2
-                    else -> 3
-                }
-            }
-            val (audio, rest) = on.partition { Action.AUDIO_SOURCE.key in it.granted }
-            audio.forEach { start(it, probe = false) }
-            audioStarted.complete(Unit)
-            rest.forEach { start(it, probe = false) }
-            started.complete(Unit)
-            refreshProvided()
+            ExtensionStartup.startAll(
+                extensions = _registry.value.extensions,
+                batcher = providedBatcher,
+                startOne = { start(it, probe = false) },
+                onAudioReady = { audioStarted.complete(Unit) },
+                onBuiltinsReady = {},
+                onAllReady = { started.complete(Unit) },
+            )
             probeAll()
             ExtensionUpdates.daily()
         }
@@ -216,18 +211,21 @@ object Extensions {
      */
     private fun refreshProvided() {
         if (!isReady) return
-        synchronized(providedLock) {
-            val now = Provided(
-                providing(Hook.AUDIO_SOURCE).map { it.first }, providing(Hook.DOWNLOAD_SOURCE).map { it.first },
-                providing(Hook.LYRICS).map { it.first }, started.isCompleted,
-                romanize = providing(Hook.LYRICS_ROMANIZE).map { it.first },
-                artwork = providing(Hook.ARTWORK).map { it.first },
-            )
-            if (now == _provided.value) return
-            if (now.audio != _provided.value.audio || now.download != _provided.value.download) misses.clear()
-            _provided.value = now
-            providedState.value = now
-        }
+        providedBatcher.request()
+    }
+
+    private fun recomputeProvided() {
+        if (!isReady) return
+        val now = Provided(
+            providing(Hook.AUDIO_SOURCE).map { it.first }, providing(Hook.DOWNLOAD_SOURCE).map { it.first },
+            providing(Hook.LYRICS).map { it.first }, started.isCompleted,
+            romanize = providing(Hook.LYRICS_ROMANIZE).map { it.first },
+            artwork = providing(Hook.ARTWORK).map { it.first },
+        )
+        if (now == _provided.value) return
+        if (now.audio != _provided.value.audio || now.download != _provided.value.download) resetMisses()
+        _provided.value = now
+        providedState.value = now
     }
 
     private fun watchProvided() = scope.launch {
@@ -792,6 +790,12 @@ object Extensions {
     internal fun canUseAudioAnswer(id: String?): Boolean =
         id != null && (id == BuiltinAudioSources.YTM && builtinAudioEligible() || providing(Hook.AUDIO_SOURCE).any { (provider, _) -> provider == id })
 
+    /** At least one eligible audio source is active and not on cooldown. */
+    fun hasAvailableAudioSource(trackKey: String? = null): Boolean =
+        BuiltinAudioSources.beforeAccount(sourceLine(Action.AUDIO_SOURCE)).any { id ->
+            canUseAudioAnswer(id) && (id == BuiltinAudioSources.YTM || cooldown.reason(id) == null)
+        }
+
     /** The audio-source extensions on at launch are still being started. */
     fun starting(): Boolean = !audioStarted.isCompleted
 
@@ -988,7 +992,7 @@ object Extensions {
         if (!isReady) return null
         val attempt = attempts.start(track.id, track.title, ahead)
         // None had it a moment ago: not asked again (a queue reaching it, a replay, a resume).
-        if (only == null && misses.skips(track.id, ahead)) {
+        if (only == null && (misses.skips(track.id, ahead) || (!ahead && misses.skips(track.id, ahead = true)))) {
             AppLog.d("audio: ${track.title}${if (ahead) " (ahead)" else ""} not asked again: no extension had it under a minute ago")
             attempts.update(attempt) { it.copy(fallback = "Spotify: no extension had it under a minute ago, not asked again") }
             return null
@@ -1031,6 +1035,7 @@ object Extensions {
                 answers[id] = PlayAttempt.Ask(id, Outcome.Skipped().key, a.ms, "lossless or unknown format outside Wi-Fi")
                 return@audioSource null
             }
+            if (a.value != null) clearSourceMiss(id, track.id) else if (a.outcome == Outcome.NotFound) noteSourceMiss(id, track.id)
             answers[id] = PlayAttempt.Ask(id, a.outcome.key, a.ms, detail = a.outcome.detail)
             a.value
         }
@@ -1069,6 +1074,7 @@ object Extensions {
         }
         val a = ask(id, rt, Hook.AUDIO_SOURCE, AudioQuery.toJson(withIsrc(track), false), AUDIO_MS, AudioStream::parse)
         val asked = listOf(PlayAttempt.Ask(id, a.outcome.key, a.ms, detail = listOfNotNull(picked, a.outcome.detail).joinToString("; ")))
+        if (a.value != null) clearSourceMiss(id, track.id) else if (a.outcome == Outcome.NotFound) noteSourceMiss(id, track.id)
         val found = a.value?.takeIf { com.music.spotui.data.preferences.LosslessWifiPref.allows(it) } ?: run {
             AppLog.d("audio: $id had no ${track.title} (${a.ms} ms), it goes on where it played")
             attempts.update(attempt) { it.copy(asked = asked, fallback = "the song goes on where it played") }
@@ -1092,11 +1098,26 @@ object Extensions {
 
     /** The songs no extension had audio for lately, by Spotify id: forgotten when one is live again or changes. */
     private val misses = AudioMisses()
+    private val trackSourceMisses = ConcurrentHashMap<String, MutableSet<String>>()
+    private val _missTick = MutableStateFlow(0L)
+    val missTick: StateFlow<Long> = _missTick.asStateFlow()
+    fun isUnavailableForTrack(extensionId: String, trackId: String): Boolean =
+        trackId.isNotBlank() && trackSourceMisses[trackId]?.contains(extensionId) == true
+    private fun noteSourceMiss(extensionId: String, trackId: String) {
+        if (trackId.isNotBlank() && trackSourceMisses.computeIfAbsent(trackId) { ConcurrentHashMap.newKeySet() }.add(extensionId)) _missTick.value++
+    }
+    private fun clearSourceMiss(extensionId: String, trackId: String) {
+        if (trackId.isNotBlank() && trackSourceMisses[trackId]?.remove(extensionId) == true) _missTick.value++
+    }
+    private fun resetMisses() {
+        misses.clear()
+        if (trackSourceMisses.isNotEmpty()) { trackSourceMisses.clear(); _missTick.value++ }
+    }
 
     /** No extension had [trackId] under a minute ago, when it was to start: it is not asked again. */
-    fun missedLately(trackId: String): Boolean = misses.skips(trackId, ahead = false)
+    fun missedLately(trackId: String): Boolean = misses.skips(trackId, ahead = false) || misses.skips(trackId, ahead = true)
 
-    fun streamingPolicyChanged() = misses.clear()
+    fun streamingPolicyChanged() = resetMisses()
 
     private val isrcs = java.util.concurrent.ConcurrentHashMap<String, String>()
 
@@ -1275,7 +1296,7 @@ object Extensions {
         if (runtimes[id] !== rt) return
         val ms = System.currentTimeMillis() - t0
         val changed = health.record(id, s)
-        if (changed && s.live) misses.clear()
+        if (changed && s.live) resetMisses()
         if (changed) refreshProvided()
         if (changed) log(id, when (s.state) {
             "live" -> "status: live${s.detail?.let { " ($it)" } ?: ""} in $ms ms"
@@ -1285,7 +1306,13 @@ object Extensions {
         _statuses.value = health.inactiveNow()
     }
 
-    private fun probeAll() = runtimes.forEach { (id, rt) -> scope.launch { probe(id, rt) } }
+    private fun probeAll() {
+        val entries = runtimes.entries.toList()
+        if (entries.isEmpty()) return
+        scope.launch {
+            providedBatcher.suspendBatch { ExtensionStartup.runBounded(entries) { (id, rt) -> probe(id, rt) } }
+        }
+    }
 
     /**
      * Before [hook] is asked: its extensions probed [STATUS_EVERY_MS] ago or more are probed again.
@@ -1629,7 +1656,7 @@ object Extensions {
             if (now == null || !now.enabled || now.sha256 != e.sha256) { rt.close(); return }
             runtimes[e.id] = rt
             runningSha[e.id] = e.sha256
-            misses.clear()
+            resetMisses()
             refreshProvided()
             log(e.id, "loaded ${p.manifest.version} (granted: ${e.granted.sorted().joinToString().ifBlank { "nothing" }})")
             if (onlineMarker(e.id).exists() && isOnline()) deliverOnline(e.id)
@@ -1646,7 +1673,7 @@ object Extensions {
         runtimes.remove(id)?.close(); ExtensionAuth.cancel(id)
         health.forget(id); _statuses.value = health.inactiveNow()
         cooldown.forget(id); dismissSignIn(id)
-        misses.clear()
+        resetMisses()
         refreshProvided()
     }
 

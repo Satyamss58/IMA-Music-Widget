@@ -189,7 +189,7 @@ fun SettingsScreen(navController: NavController) {
                 )
             }
         }
-        Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding()) {
+        Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(androidx.compose.runtime.key(tab) { rememberScrollState() }).navigationBarsPadding()) { // each tab opens at its top
             // The first source of each order, when it is an extension announcing settings in that tab.
             val registry by com.music.spotui.extensions.Extensions.registry.collectAsStateWithLifecycle()
             // A source picked in the player for this session leads too ([com.music.spotui.extensions.SessionSource]).
@@ -209,11 +209,18 @@ fun SettingsScreen(navController: NavController) {
                 onChecked = { com.music.spotui.di.VolumePlayback.setResume(it) },
             )
             OptionRow(
+                label = stringResource(R.string.auto_lossless_title),
+                detail = stringResource(R.string.auto_lossless_detail),
+                checked = com.music.spotui.data.preferences.AutoLosslessPref.on,
+                onChecked = { com.music.spotui.data.preferences.AutoLosslessPref.set(ctx, it) },
+            )
+            OptionRow(
                 label = stringResource(R.string.lossless_wifi_only_title),
                 detail = stringResource(R.string.lossless_wifi_only_detail),
                 checked = com.music.spotui.data.preferences.LosslessWifiPref.on,
                 onChecked = { com.music.spotui.data.preferences.LosslessWifiPref.set(ctx, it) },
             )
+            com.music.spotui.ui.components.ClassicPrefetchSettings()
             OptionRow(
                 label = stringResource(R.string.wait_extensions_title),
                 detail = stringResource(R.string.wait_extensions_detail),
