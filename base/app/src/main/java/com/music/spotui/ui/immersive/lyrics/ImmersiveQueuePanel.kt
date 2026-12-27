@@ -694,7 +694,8 @@ private fun QueueHeader(
     onRepeat: () -> Unit,
     onSaveAsPlaylist: (() -> Unit)? = null,
     onSurpriseMe: (() -> Unit)? = null,
-, onAddToPlaylist: () -> Unit) {
+    onAddToPlaylist: () -> Unit = {},
+) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
             text = stringResource(R.string.immersive_queue_title),
