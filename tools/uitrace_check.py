@@ -301,7 +301,7 @@ def natural_boundaries(traces, merged, samples, cmds):
     return out
 
 
-# ── fades: the resume rise, the pause ramp, the crossfade ─────────────────────
+# --- fades: the resume rise, the pause ramp, the crossfade ---
 
 def _fit_cubic(rows, t_lo, t_hi, own, model):
     """Best start time t0 (ms) of [model](t - t0) -> 0..1, vol = own * k^3, over the samples in [t_lo, t_hi]. -> (t0, rms)"""

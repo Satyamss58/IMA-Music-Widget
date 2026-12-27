@@ -172,7 +172,7 @@
 
 - **Spotify Connect volume**: playback recovery no longer assumes 100% volume when connecting to a device with no known volume setting.
 
-- **Voice search**: dictate a query with the device’s speech recognizer and see results directly in Classic or Immersive Search. Google Search is no longer required.
+- **Voice search**: dictate a query with the device's speech recognizer and see results directly in Classic or Immersive Search. Google Search is no longer required.
 
 - **Playback**: retrying an extension stream no longer forces playback to resume if you paused while the source was being resolved.
 - **Extension queue notifications**: extensions granted playback events can receive the next five published queue entries, including queue changes, without polling Spotify's queue API.

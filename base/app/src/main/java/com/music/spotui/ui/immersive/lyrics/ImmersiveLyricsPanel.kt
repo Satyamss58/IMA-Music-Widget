@@ -312,7 +312,7 @@ private fun LyricsToggle(
     }
 }
 
-// ─── Rows ────────────────────────────────────────────────────────────────────────────────
+// --- Rows ---
 
 /**
  * One row of the panel: a line of the song, or the break counted out between two of them.
@@ -394,7 +394,7 @@ private fun backgroundSwept(line: LyricLine, nextLineMs: Long?): SweptLine? {
 private fun endLane(row: PanelLine, duet: Boolean): Boolean? =
     if (duet && (row.voice == 1 || row.voice == 2)) row.voice == 2 else null
 
-// ─── Constants (BitChord's, at its sizes) ───────────────────────────────────────────────
+// --- Constants (BitChord's, at its sizes) ---
 
 /** How tall a break stands while it is playing; nothing when it is not. */
 private val GAP_ROW_HEIGHT = 40.dp
@@ -451,7 +451,7 @@ private fun scrollLead(rows: List<PanelLine>, positionMs: Long): Long {
 private fun activeRow(rows: List<PanelLine>, positionMs: Long): Int =
     rows.indexOfLast { it.timeMs <= positionMs }
 
-// ─── The list ────────────────────────────────────────────────────────────────────────────
+// --- The list ---
 
 @Composable
 private fun LyricsList(
@@ -937,7 +937,7 @@ private const val BACKGROUND_ALPHA = 0.7f
 private fun secondaryStyle(base: TextStyle, lane: Boolean?): TextStyle =
     if (lane == true) base.copy(textAlign = TextAlign.Right) else base
 
-// ─── Genius notes on the lines ───────────────────────────────────────────────────────────
+// --- Genius notes on the lines ---
 
 private val NOTE_PILL_COLOR = Color.White.copy(alpha = 0.09f)
 private val NOTE_PILL_PAD_H = 7.dp
@@ -1254,7 +1254,7 @@ private fun GapRow(
     }
 }
 
-// ─── Loading skeleton ────────────────────────────────────────────────────────────────────
+// --- Loading skeleton ---
 
 /**
  * The shape of the page the lyrics are going to fill: one entry per line of the song, and one

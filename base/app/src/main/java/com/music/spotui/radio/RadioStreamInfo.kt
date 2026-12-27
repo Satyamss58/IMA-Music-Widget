@@ -64,7 +64,7 @@ object RadioStreamInfo {
     /** Bytes of the station's stream read since it opened (a progressive stream; an HLS one is not counted). */
     fun bytes(): Long = received.get()
 
-    // ── Measured bitrate ───────────────────────────────────────────────────────────────────────────
+    // --- Measured bitrate ---
     private class Sample(val bytes: Long, val bufferedMs: Long)
     private val samples = ArrayDeque<Sample>()
     private const val WINDOW_MS_MIN = 8_000L

@@ -36,7 +36,7 @@ class Stop(Exception):
     pass
 
 
-# ── the phone is the user's ───────────────────────────────────────────────────
+# --- the phone is the user's ---
 
 def user_active():
     """True when the screen is on and something else than the app is in front.
@@ -68,7 +68,7 @@ def nap(secs, step=30):
             end += 120
 
 
-# ── helpers ───────────────────────────────────────────────────────────────────
+# --- helpers ---
 
 def ensure_app():
     if not L.adb("shell", "pidof", PKG):
@@ -177,7 +177,7 @@ def pidof():
     return L.adb("shell", "pidof", PKG).strip()
 
 
-# ── scenarios ─────────────────────────────────────────────────────────────────
+# --- scenarios ---
 
 def sc_A1(out, T):
     cap = L.Capture(out, "A1_short_pause")

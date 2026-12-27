@@ -55,7 +55,7 @@ def adb(*args, check=True, timeout=60):
     return r.stdout.strip()
 
 
-# ── page (CDP) ────────────────────────────────────────────────────────────────
+# --- page (CDP) ---
 
 def page_socket():
     ps = adb("shell", "ps", "-A", "-o", "PID,NAME")
@@ -147,7 +147,7 @@ def probe(patience=12):
             time.sleep(1)
 
 
-# ── log ───────────────────────────────────────────────────────────────────────
+# --- log ---
 
 class Log:
     def __init__(self):
@@ -178,7 +178,7 @@ class Log:
             f.write("\n".join(self.lines) + "\n")
 
 
-# ── checks ────────────────────────────────────────────────────────────────────
+# --- checks ---
 
 class Fail(Exception):
     pass
@@ -325,7 +325,7 @@ def seek_to(r, ms):
     wait_for(lambda p: p["pos"] is not None and abs(p["pos"] - ms) < 4000, 8, f"seek to {ms}")
 
 
-# ── scenarios ─────────────────────────────────────────────────────────────────
+# --- scenarios ---
 
 def s_play_playlist(r, ctx):
     tracks = evaluate(f"""(async () => {{
