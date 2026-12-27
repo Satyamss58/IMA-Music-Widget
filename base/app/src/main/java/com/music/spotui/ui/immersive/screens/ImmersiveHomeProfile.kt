@@ -162,6 +162,9 @@ internal fun ImmersiveProfileSheet(onOpen: (route: String) -> Unit, onDismiss: (
             SheetRow(stringResource(R.string.recents_title), stringResource(R.string.recents_detail)) {
                 onOpen(Routes.Recent.route)
             }
+            SheetRow(stringResource(R.string.friends_title), null) {
+                onOpen(Routes.Friends.route)
+            }
             // Third-party extensions: installed, enabled, repositories.
             val extRegistry by com.music.spotui.extensions.Extensions.registry.collectAsState()
             val installed = extRegistry.extensions
