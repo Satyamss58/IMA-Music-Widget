@@ -9,10 +9,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/hunter-pkg/Revera-AA/releases/latest"><img src="https://img.shields.io/github/v/release/hunter-pkg/Revera-AA?label=Latest%20Version&color=FF3B6B" alt="Latest Version"></a>
-  <a href="https://github.com/hunter-pkg/Revera-AA/releases"><img src="https://img.shields.io/github/downloads/hunter-pkg/Revera-AA/total?label=Total%20Downloads&color=0969DA" alt="Total Downloads"></a>
-  <img src="https://img.shields.io/badge/Ads-100%25%20Ad%20Free-FF3B6B" alt="100% Ad Free">
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/hunter-pkg/Revera-AA" alt="GPL 3.0 License"></a>
+  <a href="https://github.com/hunter-pkg/Revera-AA/releases/latest"><img src="https://badgen.net/github/release/hunter-pkg/Revera-AA?label=Latest%20Version&color=FF3B6B" alt="Latest Version"></a>
+  <a href="https://github.com/hunter-pkg/Revera-AA/releases"><img src="https://badgen.net/github/assets-dl/hunter-pkg/Revera-AA?label=Total%20Downloads&color=0969DA" alt="Total Downloads"></a>
+  <img src="https://badgen.net/badge/Ads/100%25%20Ad%20Free/FF3B6B" alt="100% Ad Free">
+  <a href="LICENSE"><img src="https://badgen.net/badge/License/GPL%203.0/2EA043" alt="GPL 3.0 License"></a>
 </p>
 
 **Ad free Spotify and YouTube Music built for Android Auto and engineered to run smoothly on standard Android phones.**
@@ -66,7 +66,7 @@ Want the classic Spotify name and green icon on your phone and car screen? Add o
 
 ## Supported Cars, Support & License
 
-Search 400+ supported cars and stereos on **[hunter-pkg.github.io/IMA/#cars](https://hunter-pkg.github.io/IMA/#cars)** or **[submit your car model](https://github.com/hunter-pkg/Revera-AA/issues/new?template=car_compatibility.yml)**. Need help? Open **[Discussions](https://github.com/hunter-pkg/Revera-AA/discussions)**, **[Issues](https://github.com/hunter-pkg/Revera-AA/issues/new/choose)**, or view **[CHANGELOG.md](CHANGELOG.md)**.
+Search 400+ supported cars and stereos on **[hunter-pkg.github.io/IMA/#cars](https://hunter-pkg.github.io/IMA/#cars)** or **[submit your car model](https://github.com/hunter-pkg/Revera-AA/issues/new?template=car_compatibility.yml)**. Need help? Open **[Discussions](https://github.com/hunter-pkg/Revera-AA/issues)**, **[Issues](https://github.com/hunter-pkg/Revera-AA/issues/new/choose)**, or view **[CHANGELOG.md](CHANGELOG.md)**.
 
 Licensed under **[GPL 3.0](LICENSE)**. Originally derived from [Myspoti](https://github.com/kota-zo/myspoti), [Orpheon](https://github.com/kota-zo/Orpheon), and [Revera](https://github.com/caruno-git/Revera), with UI and equalizer components from [BitChord](https://github.com/kushagrasinghx/BitChord). Full notices in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Not affiliated with Spotify AB or Google LLC.
 
