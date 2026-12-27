@@ -989,17 +989,27 @@ fun ImmersivePlayer(
                         .zIndex(2f),
                 ) {
                     val showVolume = com.music.spotui.data.preferences.PlayerVolumePref.on
-                    PlayerControlsBlock(
-                        state = state, actions = actions, volume = volume, lyricsOpen = lyricsOpen, queueOpen = queueOpen,
-                        showVolume = showVolume,
-                        onPreviousStep = onPreviousWithAnim,
-                        onNextStep = onNextWithAnim,
-                        onToggleLyrics = { lyricsFullscreen = false; panel = if (lyricsOpen) Panel.NONE else Panel.LYRICS },
-                        onToggleQueue = { lyricsFullscreen = false; panel = if (queueOpen) Panel.NONE else Panel.QUEUE },
-                        onOpenDevices = { showDevices = true },
-                        onSource = { showQuality = true },
-                        onSourceLong = { showNerd = true },
-                    )
+                    AnimatedVisibility(
+                        visible = !lyricsFullscreen || !lyricsOpen,
+                        enter = fadeIn(tween(lyricsMotionMs)) + expandVertically(
+                            tween(lyricsMotionMs, easing = FastOutSlowInEasing), expandFrom = Alignment.Bottom,
+                        ),
+                        exit = fadeOut(tween(lyricsMotionMs / 2)) + shrinkVertically(
+                            tween(lyricsMotionMs, easing = FastOutSlowInEasing), shrinkTowards = Alignment.Bottom,
+                        ),
+                    ) {
+                        PlayerControlsBlock(
+                            state = state, actions = actions, volume = volume, lyricsOpen = lyricsOpen, queueOpen = queueOpen,
+                            showVolume = showVolume,
+                            onPreviousStep = onPreviousWithAnim,
+                            onNextStep = onNextWithAnim,
+                            onToggleLyrics = { lyricsFullscreen = false; panel = if (lyricsOpen) Panel.NONE else Panel.LYRICS },
+                            onToggleQueue = { lyricsFullscreen = false; panel = if (queueOpen) Panel.NONE else Panel.QUEUE },
+                            onOpenDevices = { showDevices = true },
+                            onSource = { showQuality = true },
+                            onSourceLong = { showNerd = true },
+                        )
+                    }
                 }
                 }
                 }
