@@ -70,8 +70,8 @@ internal data class HeroMood(val greeting: String, val subtitle: String, @Drawab
 internal fun currentHeroMood(): HeroMood = when (Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) {
     in 5..11 -> HeroMood("Good morning", "Start the day in rhythm", R.drawable.ima_hero_morning)
     in 12..16 -> HeroMood("Good afternoon", "Keep the momentum going", R.drawable.ima_hero_afternoon)
-    in 17..20 -> HeroMood("Good evening", "Let the music flow", R.drawable.ima_hero_evening)
-    else -> HeroMood("Good night", "Unwind with your favorites", R.drawable.ima_hero_night)
+    in 17..21 -> HeroMood("Good evening", "Let the music flow", R.drawable.ima_hero_evening)
+    else -> HeroMood("Late night", "Unwind with your favorites", R.drawable.ima_hero_night)
 }
 
 @Composable

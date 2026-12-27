@@ -34,7 +34,6 @@ import androidx.compose.ui.unit.sp
 import app.myspoti.engine.BuildConfig
 import app.myspoti.engine.R
 
-const val DISCORD_URL = "https://discord.gg/BkXrRARCMf"
 
 
 private fun openUrl(context: Context, url: String) {

@@ -32,6 +32,7 @@ import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -51,7 +52,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -165,7 +165,7 @@ fun ImmersiveMiniPlayer(modifier: Modifier = Modifier) {
             },
             contentAlignment = Alignment.Center,
         ) {
-            Icon(painterResource(R.drawable.ic_bc_previous), contentDescription = null, tint = Immersive.Text.copy(alpha = 0.88f), modifier = Modifier.size(20.dp))
+            Icon(imageVector = Icons.Rounded.SkipPrevious, contentDescription = null, tint = Immersive.Text, modifier = Modifier.size(26.dp))
         }
         com.music.spotui.ui.components.LoadedFade(buffering) { loading ->
             if (loading) {

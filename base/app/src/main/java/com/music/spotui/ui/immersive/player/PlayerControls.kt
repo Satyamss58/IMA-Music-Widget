@@ -473,8 +473,8 @@ internal fun PlayerScrubber(
             onValueChange = scrub::drag,
             onValueChangeFinished = { scrub.release { onSeek((it * (state.seekLengthMs?.invoke() ?: state.durationMs)).toLong()) } },
             loading = state.buffering && !scrub.scrubbing,
-            activeColor = androidx.compose.ui.graphics.lerp(Color.White, tint, 0.30f).copy(alpha = 0.95f),
-            inactiveColor = tint.copy(alpha = 0.30f),
+            activeColor = Color.White,
+            inactiveColor = Color.White.copy(alpha = 0.22f),
         )
         PlayerScrubberReadout(
             times = { ScrubTimes(frame, scrub, state) },
@@ -539,12 +539,12 @@ private fun ScrubTimes(
         Text(
             text = formatTime(elapsed),
             style = Immersive.Caption,
-            color = LocalPlayerTint.current.copy(alpha = 0.72f),
+            color = Color.White.copy(alpha = 0.62f),
         )
         Text(
-            text = "-" + formatTime(duration - elapsed),
+            text = formatTime(duration),
             style = Immersive.Caption,
-            color = LocalPlayerTint.current.copy(alpha = 0.72f),
+            color = Color.White.copy(alpha = 0.62f),
         )
     }
 }
