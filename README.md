@@ -33,16 +33,16 @@ Visit **[hunter-pkg.github.io/IMA](https://hunter-pkg.github.io/IMA/)** for dash
 
 ## How IMA Compares
 
-| Feature | Official Spotify (Free) | Official Revera | IMA |
+| Feature | IMA | Revera | Spotify Free |
 | :--- | :---: | :---: | :---: |
-| **100% Ad Free & No Popups** | No | Partial | **Yes** |
-| **Gemini & Assistant Car Voice Control** | Yes | Basic | **Full Hands Free** |
-| **Car Controls (Like, Shuffle, Radio, Repeat)** | Limited | Basic | **Full Dashboard Bar** |
-| **Live Car Play Queue & Tap to Jump** | Limited | Basic | **Full Live Queue (Even Locked)** |
-| **Instant First Tap Skip & Auto Advance** | Yes | Delayed | **Optimized for Instant Skips** |
-| **Autoplay on Car Connect Toggle** | No | No | **Yes** |
-| **Tunnel & Signal Drop Recovery** | Basic | Basic | **Enhanced Auto Recovery** |
-| **Side by Side Install With Spotify** | No | Yes | **Yes (`app.revera.aa`)** |
+| **Ad Free & No Popups** | **Yes** | Partial | No |
+| **Gemini & Voice Control** | **Full** | Basic | Yes |
+| **Car Bar (Like, Radio, Repeat)** | **Full** | Basic | Limited |
+| **Live Car Queue (Even Locked)** | **Full** | Basic | Limited |
+| **Instant First Tap Skips** | **Yes** | Delayed | Yes |
+| **Autoplay on Car Connect** | **Yes** | No | No |
+| **Tunnel & Signal Recovery** | **Auto** | Basic | Basic |
+| **Install Alongside Spotify** | **Yes** | Yes | No |
 
 ## What Makes IMA Different
 
