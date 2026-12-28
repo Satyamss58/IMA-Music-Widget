@@ -78,6 +78,9 @@ android {
         compose = true
         buildConfig = true
     }
+    androidResources {
+        localeFilters += listOf("en", "de", "el", "es", "fr", "it", "ko", "pl", "pt", "pt-rBR", "pt-rPT", "ru", "zh")
+    }
 
     // Release key from the CI secrets (env), else keystore/keystore.properties.
     val envStore = System.getenv("MYSPOTI_KEYSTORE")
@@ -166,8 +169,13 @@ android {
         resources {
             excludes += listOf(
                 "META-INF/*.version",
+                "META-INF/LICENSE*",
+                "META-INF/NOTICE*",
+                "META-INF/AL2.0",
+                "META-INF/LGPL2.1",
                 "DebugProbesKt.bin",
                 "google/protobuf/*.proto",
+                "**/*.proto",
             )
         }
         jniLibs {

@@ -19,9 +19,6 @@
 -keepattributes *Annotation*,JavascriptInterface,SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
 
--keep class com.google.firebase.** { *; }
--keep class com.google.android.gms.** { *; }
--keep class com.google.protobuf.** { *; }
 -keep class com.google.protos.** { *; }
 -keep class ** extends com.google.protobuf.GeneratedMessageLite { *; }
 -keep class ** extends com.google.protobuf.GeneratedMessage { *; }
@@ -60,9 +57,9 @@
 -dontwarn org.bouncycastle.jsse.**
 -dontwarn org.openjsse.**
 
-# NewPipeExtractor (YouTube music videos): reflection / Rhino JS engine, as in NewPipe.
--keep class org.schabi.newpipe.extractor.** { *; }
--keep class org.mozilla.javascript.** { *; }
+# NewPipeExtractor (YouTube music videos): keep YouTube service and Rhino optimizer classes only.
+-keep class org.schabi.newpipe.extractor.services.youtube.** { *; }
+-keep class org.mozilla.javascript.optimizer.** { *; }
 -keep class org.mozilla.classfile.ClassFileWriter
 -dontwarn org.mozilla.javascript.tools.**
 -dontwarn javax.script.**

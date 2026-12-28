@@ -345,6 +345,11 @@ object SongPlayer {
         lastPrewarmAt = now
         AppLog.d("prewarm: waking player for instant playback")
         refreshWake.trySend(Unit)
+        val q = _queue.value
+        val ws = (listOfNotNull(q.current) + q.nextUp.take(2).map { it.song }).ifEmpty { carFallbackSongs.value?.second?.take(2).orEmpty() }
+        if (ws.isNotEmpty()) {
+            scope.launch(Dispatchers.IO) { runCatching { com.music.spotui.extensions.ExtensionAudio.warm(ws) } }
+        }
         scope.launch {
             runCatching {
                 if (com.music.spotui.data.NetworkStatus.checking) {
@@ -355,13 +360,13 @@ object SongPlayer {
                 if (!MyspotiRuntime.spotify.ready.value) {
                     kotlinx.coroutines.withTimeoutOrNull(15_000L) { MyspotiRuntime.spotify.ready.first { it } }
                 }
+                if (com.music.spotui.extensions.Extensions.hasAudioSource()) {
+                    kotlinx.coroutines.delay(6_000L)
+                }
                 if (MyspotiRuntime.spotify.ready.value && NativeAudio.on && _activeDevice.value == null && acceptsSessionUpdates()) {
                     runCatching { NativeAudio.ready() }
                 }
             }
-            val q = _queue.value
-            val ws = (listOfNotNull(q.current) + q.nextUp.take(2).map { it.song }).ifEmpty { carFallbackSongs.value?.second?.take(2).orEmpty() }
-            if (ws.isNotEmpty()) runCatching { com.music.spotui.extensions.ExtensionAudio.warm(ws) }
         }
     }
 

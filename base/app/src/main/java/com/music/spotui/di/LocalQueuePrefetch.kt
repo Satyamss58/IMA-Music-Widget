@@ -52,8 +52,8 @@ internal object LocalQueuePrefetch {
             warmHead = ::warmHead,
             cacheBody = ::cacheBody,
             onNetworkLoad = { PlaybackService.noteNetworkLoad() },
-            steadyDelayMs = 300L,
-            rapidSkipDelayMs = 900L,
+            steadyDelayMs = 80L,
+            rapidSkipDelayMs = 350L,
         )
     }
 

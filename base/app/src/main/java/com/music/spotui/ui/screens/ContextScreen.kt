@@ -173,10 +173,7 @@ class ContextViewModel(
                     val shown = (settled as? Response.Success)?.takeIf { it.data.complete } ?: first
                     if (shown is Response.Success) {
                         recent[key] = shown
-                        // The hearts are known before the page opens.
                         val p = shown.data
-                        if (!p.uri.startsWith("ytmusic:") && p.type != "liked" && p.type != "liked-artist") SongPlayer.libraryContains(
-                            p.tracks.mapNotNull { s -> s.spotifyTrackId.takeIf { it.isNotBlank() }?.let { "spotify:track:$it" } } + p.uri)
                         // The header's cover (the big one) is on storage before the page draws it.
                         if (p.coverUri.startsWith("http") && !com.music.spotui.data.DataSaver.metered)
                             runCatching { com.bumptech.glide.Glide.with(Graph.app).downloadOnly().load(p.coverUri).submit() }
