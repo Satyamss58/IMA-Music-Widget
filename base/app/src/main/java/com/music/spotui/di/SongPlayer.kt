@@ -1222,9 +1222,11 @@ object SongPlayer {
             val prevUri = _nowPlaying.value.uri
             if (prevUri.startsWith(SPOTIFY_TRACK_PREFIX) && lengthBefore > 0L && predicted >= (lengthBefore * 0.75).toLong()) {
                 com.music.spotui.autoplay.AutoplayRadioRuntime.onCompletion(prevUri, boundState?.singer?.value.orEmpty())
+                com.music.spotui.data.MediaCacheStartup.recordCompletion(trackIdOf(prevUri))
             }
             if (uri.startsWith(SPOTIFY_TRACK_PREFIX)) {
                 com.music.spotui.autoplay.AutoplayRadioRuntime.markPlayed(uri)
+                com.music.spotui.data.MediaCacheStartup.recordPlay(trackIdOf(uri))
             }
         }
         // Repeat once on a Spotify song: the page's repeat-track loops for good. The page seen
@@ -3297,12 +3299,13 @@ object SongPlayer {
     fun next(by: String = "user") {
         Log.d(TAG, "next tapped")
         AppLog.d("next asked by $by")
-        com.music.spotui.autoplay.AutoplayRadioRuntime.onSkip(
+        val fastSkipped = com.music.spotui.autoplay.AutoplayRadioRuntime.onSkip(
             uri = _nowPlaying.value.uri,
             artistLabel = boundState?.singer?.value.orEmpty(),
             positionMs = getCurrentPosition(),
             durationMs = durationMs,
         )
+        if (fastSkipped) com.music.spotui.data.MediaCacheStartup.recordSkip(trackIdOf(_nowPlaying.value.uri))
         userActed()
         Haptics.click()
         if (MixedPlaylistQueue.active) { MixedPlaylistQueue.step(forward = true); return }

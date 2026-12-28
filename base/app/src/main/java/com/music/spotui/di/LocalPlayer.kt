@@ -361,13 +361,38 @@ object LocalPlayer {
             // No extension had it (the data source already asked twice): Spotify, no new ask.
             val again = errors.alreadyRetried(item.toString())
             if (!noAudio && !again) {
-                log("${t.title}: the stream failed, the extensions are asked again once")
-                val at = p.currentPosition
-                prefetch.launch {
-                    runCatching { com.music.spotui.extensions.ExtensionAudio.resolve(item, again = true) }
-                    handler.post { if (exo === p && p.currentMediaItem?.localConfiguration?.uri == item) { p.prepare(); p.seekTo(at) } }
+                val httpCode = generateSequence<Throwable>(error) { it.cause }.take(8)
+                    .filterIsInstance<androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException>()
+                    .firstOrNull()?.responseCode
+                val isNetwork = error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED ||
+                    error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT ||
+                    error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_IO_UNSPECIFIED ||
+                    error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_TIMEOUT
+                val isDecoder = error.errorCode in 3000..4999
+                val decision = PlaybackRecoveryPolicy.decide(
+                    httpStatusCode = httpCode,
+                    isNetworkError = isNetwork,
+                    isDecoderError = isDecoder,
+                    attempt = 0,
+                    maxAttempts = 2,
+                )
+                val shouldRetry = decision.action == PlaybackRecoveryPolicy.Action.RE_RESOLVE_STREAM ||
+                    decision.action == PlaybackRecoveryPolicy.Action.RETRY_SAME_URL ||
+                    decision.action == PlaybackRecoveryPolicy.Action.BACKOFF_AND_RETRY ||
+                    (decision.action == PlaybackRecoveryPolicy.Action.STOP_AND_REPORT && httpCode == null)
+                if (shouldRetry) {
+                    val reResolve = decision.action == PlaybackRecoveryPolicy.Action.RE_RESOLVE_STREAM ||
+                        decision.action == PlaybackRecoveryPolicy.Action.STOP_AND_REPORT
+                    log("${t.title}: recovery=${decision.action} delay=${decision.delayMs}ms http=$httpCode")
+                    val at = p.currentPosition
+                    prefetch.launch {
+                        if (decision.delayMs > 0L) kotlinx.coroutines.delay(decision.delayMs)
+                        if (reResolve) runCatching { com.music.spotui.extensions.ExtensionAudio.resolve(item, again = true) }
+                        handler.post { if (exo === p && p.currentMediaItem?.localConfiguration?.uri == item) { p.prepare(); p.seekTo(at) } }
+                    }
+                    return
                 }
-                return
+                log("${t.title}: recovery=${decision.action} http=$httpCode -> immediate fallback")
             }
             if (SongPlayer.playUnavailableOnSpotify(t, p.currentPosition)) return
             when (errors.failed(item.toString(), p.hasNextMediaItem())) {

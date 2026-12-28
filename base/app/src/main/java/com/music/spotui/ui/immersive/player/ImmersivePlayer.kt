@@ -751,8 +751,8 @@ fun ImmersivePlayer(
                 Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
                 Box(Modifier.fillMaxWidth().zIndex(2f)) {
                     ImaPlayerTopBar(
-                        subtitle = state.contextName.ifBlank { state.album.takeUnless { it.equals(state.title, ignoreCase = true) }.orEmpty() },
-                        showTitle = panel == Panel.NONE,
+                        subtitle = "",
+                        showTitle = false,
                         onClose = actions.close,
                         onMore = if (navController != null && state.song != null) ({ showMenu = true }) else null,
                     )
