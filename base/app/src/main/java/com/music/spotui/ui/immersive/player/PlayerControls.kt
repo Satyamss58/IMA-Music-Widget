@@ -535,6 +535,8 @@ private fun ScrubTimes(
     val shown = scrub.shown(state.positionMs(), state.durationMs)
     val duration = state.durationMs.coerceAtLeast(0L)
     val elapsed = (shown * duration).toLong()
+    val remaining = (duration - elapsed).coerceAtLeast(0L)
+    var showRemaining by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
     PlayerTimeLabels {
         Text(
             text = formatTime(elapsed),
@@ -542,9 +544,13 @@ private fun ScrubTimes(
             color = Color.White.copy(alpha = 0.62f),
         )
         Text(
-            text = formatTime(duration),
+            text = if (showRemaining && duration > 0L) "-${formatTime(remaining)}" else formatTime(duration),
             style = Immersive.Caption,
             color = Color.White.copy(alpha = 0.62f),
+            modifier = Modifier.clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+            ) { showRemaining = !showRemaining },
         )
     }
 }

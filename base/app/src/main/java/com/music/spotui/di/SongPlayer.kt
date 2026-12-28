@@ -2895,16 +2895,20 @@ object SongPlayer {
         asked: SongsModel, leftId: String, songs: List<SongsModel>, forward: Boolean = true,
         spotifyFirst: Boolean = true, fallback: () -> Unit,
     ): Boolean {
-        val target = fallbackRest?.takeIf { forward && it.first == leftId }?.second?.firstOrNull() ?: asked
+        val fallbackTarget = fallbackRest?.takeIf { forward && it.first == leftId }?.second?.firstOrNull()
+        val target = fallbackTarget?.takeIf {
+            it.spotifyTrackId !in spotifyPlayed && !com.music.spotui.extensions.Extensions.missedLately(it.spotifyTrackId)
+        } ?: asked
         val id = target.spotifyTrackId
         val remote = _activeDevice.value != null || routing || LocalPlayer.active.value
         if (!com.music.spotui.extensions.AudioRoute.backFromFallback(spotifyFallbackId, leftId, id,
                 com.music.spotui.extensions.Extensions.hasAudioSource(), remote)) return false
         if (id in spotifyPlayed || com.music.spotui.extensions.Extensions.missedLately(id)) {
-            spotifyFallbackId = id
+            val nextId = asked.spotifyTrackId.ifBlank { id }
+            spotifyFallbackId = nextId
             // Spotify plays this one too: the local queue goes on after it.
             fallbackRest = fallbackRest?.takeIf { it.first == leftId }?.let { (_, rest, n) ->
-                com.music.spotui.extensions.AudioRoute.resumeList(rest, id)?.let { Triple(id, it.drop(1), n) }
+                com.music.spotui.extensions.AudioRoute.resumeList(rest, nextId)?.let { Triple(nextId, it.drop(1), n) }
             }
             return false
         }

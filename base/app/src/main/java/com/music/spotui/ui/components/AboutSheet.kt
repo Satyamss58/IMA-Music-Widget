@@ -42,7 +42,7 @@ private fun openUrl(context: Context, url: String) {
     }
 }
 
-/** About: the version, the Discord community and the source code. */
+/** About: the version and the source code. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AboutSheet(onDismiss: () -> Unit) {

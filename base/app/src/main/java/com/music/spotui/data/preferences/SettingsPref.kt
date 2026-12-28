@@ -494,7 +494,7 @@ object PlayerCapsulePref {
 /**
  * "Shuffle and repeat in the player" (Settings > Display, Immersive look): on, the player's
  * bottom capsule holds shuffle, repeat and devices (2.2); off, only devices, as in 2.1.0 (the
- * queue panel keeps shuffle and repeat). Off by default: the owner's call, and asked on Discord.
+ * queue panel keeps shuffle and repeat). Off by default: the owner's call, and asked on community.
  */
 object PlayerModesPref {
     private const val KEY = "immersive_player_modes"
@@ -542,7 +542,7 @@ object LyricsKeepAwakePref {
 /**
  * "Picture-in-picture" (Settings > Display, both looks): leaving the app while a song plays opens
  * a small window with its cover, the line being sung and previous, play/pause and next buttons
- * ([com.music.spotui.ui.components.SongPip]). Off by default: asked for on Discord, and "keep it
+ * ([com.music.spotui.ui.components.SongPip]). Off by default: asked for on community, and "keep it
  * optional" there too. A music video keeps its own window whatever this says.
  */
 object SongPipPref {

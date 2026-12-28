@@ -492,10 +492,14 @@ class ContextViewModel(
     }
 
     /** A name or description just saved shows in the header at once; the page is read again behind it. */
-    fun showDetails(name: String, description: String) {
+    fun showDetails(name: String, description: String, coverUri: String? = null) {
         val k = key ?: return
         val current = (_page.value as? Response.Success)?.data ?: return
-        val updated = Response.Success(current.copy(name = name, description = description))
+        val updated = Response.Success(current.copy(
+            name = name,
+            description = description,
+            coverUri = coverUri ?: current.coverUri,
+        ))
         _page.value = updated
         recent[k] = updated
     }
@@ -735,6 +739,7 @@ private fun ContextContent(navController: NavController, vm: ContextViewModel, p
         onDismiss = { playlistMenu = false },
         onChanged = { vm.reload() },
         onEdited = { name, description -> vm.showDetails(name, description) },
+        onCoverEdited = { coverUri -> vm.showDetails(p.name, p.description, coverUri) },
         onDeleted = { navController.navigateUp() },
         onProfile = { navController.navigate(com.music.spotui.ui.navigation.profileRoute(it, p.ownerName)) },
     )
@@ -798,7 +803,7 @@ private fun ContextContent(navController: NavController, vm: ContextViewModel, p
         playedGenre = selectedGenre
     }
     // An own playlist in its own order: its songs can be moved by hand, a handle on each while
-    // "Move" is on (asked on Discord).
+    // "Move" is on (asked on community).
     var moving by remember(p.uri) { mutableStateOf(false) }
     val canMove = remember(p, vm.editableContext.value, sort, find) {
         PlaylistReorder.allowed(p.type, vm.editableContext.value, p.isBlend, sort.isCustom, p.complete, find, p.tracks.map { it.rowUid })

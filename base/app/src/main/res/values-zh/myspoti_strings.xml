@@ -128,9 +128,7 @@
     <string name="color_purple">紫色</string>
     <string name="color_pink">粉色</string>
     <string name="color_orange">橙色</string>
-    <string name="about_detail">版本、Discord 社区、源代码</string>
-    <string name="about_discord">Discord</string>
-    <string name="about_discord_detail">新闻、帮助和创意：加入社区</string>
+    <string name="about_detail">Version and source code</string>
     <string name="about_github">源代码</string>
     <string name="about_github_detail">GitHub 上的版本发布、问题和代码</string>
     <string name="about_free">免费、开源、无广告。与 Spotify 无关联。</string>
@@ -814,11 +812,6 @@
     <string name="app_log_collecting">正在收集日志…</string>
     <string name="app_log_copied">日志已复制</string>
     <string name="app_log_failed">无法读取应用日志</string>
-    <string name="community_discord_title">IMA 社区</string>
-    <string name="community_discord_message">IMA 现在有 Discord 服务器了。欢迎加入，以便在 GitHub 仓库无法访问时继续保持联系并获取更新。</string>
-    <string name="community_discord_open">打开 Discord</string>
-    <string name="community_discord_later">稍后</string>
-    <string name="community_discord_failed">无法打开 Discord</string>
     <string name="lyrics_hide_translation">隐藏翻译</string>
     <string name="lyrics_show_translate_button">显示翻译按钮</string>
     <string name="lyrics_button_detail">在歌词界面上</string>

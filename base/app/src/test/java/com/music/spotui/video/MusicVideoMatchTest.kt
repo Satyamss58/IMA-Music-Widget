@@ -15,7 +15,7 @@ class MusicVideoMatchTest {
         MusicVideoMatch.rank(title, artist, durationMs, entries.toList()).map { entries[it] }
 
     @Test fun otherSongOfTheSameArtistIsRefused() {
-        // Discord report: "Ambivalent - Eve MV" (3:42) played for デーモンダンストーキョー (3:40).
+        // community report: "Ambivalent - Eve MV" (3:42) played for デーモンダンストーキョー (3:40).
         assertTrue(accepted(demon, "Eve", demonMs, e("Ambivalent - Eve MV", "Eve", 222)).isEmpty())
     }
 
