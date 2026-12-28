@@ -57,13 +57,9 @@
 -dontwarn org.bouncycastle.jsse.**
 -dontwarn org.openjsse.**
 
-# NewPipeExtractor (YouTube music videos): keep YouTube service and Rhino optimizer classes only.
+# NewPipeExtractor (YouTube music videos) and Rhino JS engine (extensions + catalog scripts).
 -keep class org.schabi.newpipe.extractor.services.youtube.** { *; }
--keep class org.mozilla.javascript.VMBridge { *; }
--keep class * extends org.mozilla.javascript.VMBridge { *; }
--keep class org.mozilla.javascript.jdk18.** { *; }
--keep class org.mozilla.javascript.jdk15.** { *; }
--keep class org.mozilla.javascript.optimizer.** { *; }
+-keep class org.mozilla.javascript.** { *; }
 -keep class org.mozilla.classfile.ClassFileWriter
 -dontwarn org.mozilla.javascript.tools.**
 -dontwarn javax.script.**
