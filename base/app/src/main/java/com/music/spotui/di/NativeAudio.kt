@@ -869,8 +869,8 @@ object NativeAudio : app.myspoti.spotify.AccountAudio, app.myspoti.spotify.sync.
                     if (!hasNet || !com.music.spotui.data.NetworkStatus.isOnline(Graph.app)) {
                         val droppedUri = snapshot?.takeIf { it.playing }?.uri ?: last?.uri
                         val droppedCtx = snapshot?.contextUri
-                        val droppedPos = snapshot?.positionMs ?: SongPlayer.getCurrentPosition()
                         if (!droppedUri.isNullOrBlank()) {
+                            val droppedPos = snapshot?.positionMs ?: kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main.immediate) { SongPlayer.getCurrentPosition() }
                             log("disconnected offline: pausing cleanly at ${droppedPos}ms until network returns")
                             SongPlayer.onOfflineAudioDropped(droppedUri, droppedCtx, droppedPos)
                         }

@@ -94,7 +94,9 @@ fun SavedInSheet(
     val liked = com.music.spotui.di.rememberTrackSaved(song.spotifyTrackId)
     var playlists by remember { mutableStateOf<List<com.music.spotui.data.api.EditablePlaylist>?>(null) }
     // playlistId → does it contain this track (filled lazily per row).
-    val membership = remember { mutableStateMapOf<String, Boolean>() }
+    val membership = remember(song.spotifyTrackId) { mutableStateMapOf<String, Boolean>() }
+    val touched = remember(song.spotifyTrackId) { mutableSetOf<String>() }
+    val busy = remember(song.spotifyTrackId) { mutableSetOf<String>() }
     var creating by remember { mutableStateOf(false) }
     var newName by remember { mutableStateOf("") }
     // Folders opened so far (uri to name); the last one is shown.
@@ -211,9 +213,11 @@ fun SavedInSheet(
                 // Said, rather than Liked Songs alone looking like all there is (reported in the Immersive look).
                 emptyList<com.music.spotui.data.api.EditablePlaylist>() -> if (folder == null) Text(stringResource(R.string.add_to_playlist_empty),
                     color = Color.Gray, fontSize = 14.sp, modifier = Modifier.padding(20.dp, 12.dp))
-                else -> LazyColumn(modifier = Modifier.heightIn(max = 420.dp)) {
-                    items(list.size) { i ->
-                        val pl = list[i]
+                else -> {
+                    val uniqueList = remember(list) { list.distinctBy { it.folderUri ?: it.id } }
+                    LazyColumn(modifier = Modifier.heightIn(max = 420.dp)) {
+                    items(uniqueList.size, key = { i -> uniqueList[i].folderUri ?: uniqueList[i].id.ifBlank { "row-$i" } }) { i ->
+                        val pl = uniqueList[i]
                         if (pl.isFolder) {
                             FolderRow(pl.name, pluralStringResource(R.plurals.add_to_playlist_folder_subtitle_playlists_count, pl.trackCount, pl.trackCount.toString())) {
                                 folders.add(pl.folderUri!! to pl.name)
@@ -222,10 +226,11 @@ fun SavedInSheet(
                         }
                         // Resolve membership lazily (cached per session in SpotifySync).
                         LaunchedEffect(pl.id, song.spotifyTrackId) {
-                            if (membership[pl.id] == null && song.spotifyTrackId.isNotBlank()) {
-                                membership[pl.id] = withContext(Dispatchers.IO) {
+                            if (membership[pl.id] == null && pl.id !in touched && song.spotifyTrackId.isNotBlank()) {
+                                val has = withContext(Dispatchers.IO) {
                                     SpotifySync.playlistTrackIds(context, pl.id).contains(song.spotifyTrackId)
                                 }
+                                if (pl.id !in touched) membership[pl.id] = has
                             }
                         }
                         val saved = membership[pl.id] == true
@@ -247,24 +252,28 @@ fun SavedInSheet(
                             },
                         ) {
                             if (creating) { creating = false; newName = "" }
-                            if (song.spotifyTrackId.isBlank()) return@SavedInRow
-                            membership[pl.id] = !saved
-                            // Refused by Spotify: back to the real state, and say so.
-                            // Done or refused: say it, so nobody has to open the playlist to check.
+                            if (song.spotifyTrackId.isBlank() || pl.id in busy) return@SavedInRow
+                            touched.add(pl.id)
+                            busy.add(pl.id)
+                            val wasSaved = membership[pl.id] == true
+                            membership[pl.id] = !wasSaved
+                            val app = context.applicationContext
                             val done: (Boolean) -> Unit = { ok ->
                                 android.os.Handler(android.os.Looper.getMainLooper()).post {
-                                    if (!ok) membership[pl.id] = saved
+                                    busy.remove(pl.id)
+                                    if (!ok) membership[pl.id] = wasSaved
                                     val text = when {
-                                        !ok -> context.getString(R.string.playlist_change_refused)
-                                        saved -> context.getString(R.string.removed_from, pl.name)
-                                        else -> context.getString(R.string.local_added_to, pl.name)
+                                        !ok -> app.getString(R.string.playlist_change_refused)
+                                        wasSaved -> app.getString(R.string.removed_from, pl.name)
+                                        else -> app.getString(R.string.local_added_to, pl.name)
                                     }
-                                    android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_SHORT).show()
+                                    android.widget.Toast.makeText(app, text, android.widget.Toast.LENGTH_SHORT).show()
                                 }
                             }
-                            if (saved) SpotifySync.removeTrackFromPlaylist(context, pl.id, song.spotifyTrackId, done)
+                            if (wasSaved) SpotifySync.removeTrackFromPlaylist(context, pl.id, song.spotifyTrackId, done)
                             else SpotifySync.addTrackToPlaylist(context, pl.id, song.spotifyTrackId, done)
                         }
+                    }
                     }
                 }
             }

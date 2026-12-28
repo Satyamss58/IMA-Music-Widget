@@ -2072,9 +2072,18 @@ object LocalPlayer {
         if (!radioAllowed(id)) { forgetRadio(); return }
         if (id == radioOf) return
         forgetRadio(); radioOf = id
+        val ctxUri = listUri
+        val seeds = tracks.map(::spotifyId).filter { it.isNotBlank() }.distinct().takeLast(3).let { if (id in it) it else (it + id).takeLast(3) }
         radio = prefetch.launch {
             val songs = kotlinx.coroutines.withTimeoutOrNull(10_000L) {
-                runCatching { Graph.api.getRecommendations(listOf(id)) }.getOrNull()
+                val fromPlaylist = if (ctxUri.startsWith("spotify:playlist:")) {
+                    runCatching {
+                        app.myspoti.host.android.MyspotiRuntime.api.playlists.recommended(ctxUri, limit = 25)
+                            .map(Graph.api::songOf)
+                    }.getOrDefault(emptyList())
+                } else emptyList()
+                val fromRadio = runCatching { Graph.api.getRecommendations(seeds) }.getOrDefault(emptyList())
+                (fromPlaylist + fromRadio).distinctBy { it.spotifyTrackId }
             }.orEmpty()
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { radioCame(p, id, songs) }
         }
@@ -2094,7 +2103,7 @@ object LocalPlayer {
             if (moveOnWhenReady) spotifyContinues()
             return
         }
-        val added = more.map(com.music.spotui.extensions.ExtensionAudio::localTrack).let { if (shuffled) it.shuffled() else it }
+        val added = more.map(com.music.spotui.extensions.ExtensionAudio::localTrack)
         val from = tracks.size
         // Named after the song it goes on from, as Spotify's song radio is.
         radioName = Graph.app.getString(app.myspoti.engine.R.string.song_radio_name, tracks.lastOrNull { spotifyId(it) == id }?.title ?: current()?.title.orEmpty())
@@ -2314,7 +2323,13 @@ object LocalPlayer {
     /** For the diagnostic (`status`): whether it is to play, and its state (idle, buffering, ready, ended). */
     fun playWhenReady() = if (CastPlayback.active) CastPlayback.playWhenReady() else exo?.playWhenReady == true
     fun playbackState(): String = if (CastPlayback.active) CastPlayback.state() else exo?.let { stateName(it.playbackState) } ?: "none"
-    fun position() = if (CastPlayback.active) CastPlayback.position() else exo?.currentPosition ?: 0L
+    @Volatile private var lastKnownPositionMs: Long = 0L
+    fun position(): Long {
+        if (CastPlayback.active) return CastPlayback.position()
+        val p = exo ?: return 0L
+        if (android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) return lastKnownPositionMs
+        return p.currentPosition.also { lastKnownPositionMs = it }
+    }
     fun duration() = exo?.duration?.takeIf { it > 0 } ?: current()?.durationMs ?: 0L
     /** The format the decoder reports for the song playing (its input; Android may resample), or null. */
     fun audioFormat(): androidx.media3.common.Format? = if (CastPlayback.active) null else exo?.audioFormat

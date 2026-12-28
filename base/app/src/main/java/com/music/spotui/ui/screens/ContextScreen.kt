@@ -1678,7 +1678,10 @@ object SmartShuffle {
      * Smart shuffle (Spotify keeps its own for Premium): the playlist shuffled, with one of
      * Spotify's recommendations for it after every [EVERY] songs.
      */
+    private val startGen = java.util.concurrent.atomic.AtomicInteger()
+
     suspend fun start(p: ContextPageModel, first: SongsModel?, fromPositionMs: Long? = null) {
+        val gen = startGen.incrementAndGet()
         val api = Graph.api
         val state = Graph.currentSongState
         on.value = p.uri
@@ -1691,6 +1694,7 @@ object SmartShuffle {
                 // Spotify's extender gives nothing for some playlists: the radios of a few of its songs.
                 .ifEmpty { p.tracks.shuffled().take(3).flatMap { runCatching { api.getRecommendations(listOf(it.spotifyTrackId)).take(8) }.getOrDefault(emptyList()) } }
         }.filter { it.spotifyTrackId !in inList }.distinctBy { it.spotifyTrackId }.shuffled()
+        if (startGen.get() != gen || on.value != p.uri) return
         val shuffled = p.tracks.shuffled().let { list -> first?.let { f -> listOf(f) + list.filter { it.spotifyTrackId != f.spotifyTrackId } } ?: list }
         if (shuffled.isEmpty()) return
         val mixed = ArrayList<SongsModel>()

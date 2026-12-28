@@ -35,6 +35,7 @@ class EndlessAutoplayRadio(
 
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
     private val artistRecords = ConcurrentHashMap<String, ArtistRecord>()
+    private val recentFile: File? = storeFile?.let { File(it.parentFile, "${it.nameWithoutExtension}_recent.json") }
     private val sessionLock = Any()
     private val sessionPlayed = LinkedHashSet<String>()
     @Volatile
@@ -42,6 +43,7 @@ class EndlessAutoplayRadio(
 
     init {
         load()
+        loadRecent()
     }
 
     /**
@@ -85,6 +87,7 @@ class EndlessAutoplayRadio(
         primaryArtist?.let(::normalizeArtist)?.takeIf { it.isNotBlank() }?.let {
             lastArtistKey = it
         }
+        saveRecent()
     }
 
     fun hasPlayedInSession(trackUri: String): Boolean = synchronized(sessionLock) {
@@ -96,6 +99,7 @@ class EndlessAutoplayRadio(
             sessionPlayed.clear()
         }
         lastArtistKey = null
+        saveRecent()
     }
 
     fun recordFastSkip(
@@ -229,6 +233,35 @@ class EndlessAutoplayRadio(
             }
         }.onFailure {
             artistRecords.clear()
+        }
+    }
+
+    private fun saveRecent() {
+        val file = recentFile ?: return
+        val snapshot = synchronized(sessionLock) { sessionPlayed.toList() }
+        runCatching {
+            val payload = json.encodeToString(snapshot)
+            file.parentFile?.mkdirs()
+            val tmp = File(file.parentFile, "${file.name}.tmp")
+            tmp.writeText(payload)
+            if (!tmp.renameTo(file)) {
+                file.writeText(payload)
+                tmp.delete()
+            }
+        }
+    }
+
+    private fun loadRecent() {
+        val file = recentFile ?: return
+        if (!file.isFile) return
+        runCatching {
+            val items = json.decodeFromString<List<String>>(file.readText())
+            synchronized(sessionLock) {
+                for (uri in items.takeLast(maxSessionHistory)) {
+                    val norm = uri.trim()
+                    if (norm.startsWith(SPOTIFY_TRACK_PREFIX)) sessionPlayed.add(norm)
+                }
+            }
         }
     }
 

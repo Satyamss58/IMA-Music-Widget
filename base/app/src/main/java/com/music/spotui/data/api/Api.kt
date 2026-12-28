@@ -660,10 +660,26 @@ class Api constructor(
 
     /** The song radio after [seedTrackIds]' last track: Spotify's own radio playlist. */
     suspend fun getRecommendations(seedTrackIds: List<String>): List<SongsModel> {
-        val seed = seedTrackIds.lastOrNull { it.isNotBlank() } ?: return emptyList()
-        if (!ready()) return emptyList()
-        val radio = runCatching { api.extras.radio("spotify:track:$seed") }.getOrNull() ?: return emptyList()
-        return runCatching { api.playlists.tracks(radio, 0, 50).items.map(::songOf).filter { it.spotifyTrackId != seed } }.getOrDefault(emptyList())
+        val seeds = seedTrackIds.map { it.trim() }.filter { it.isNotBlank() }.distinct().takeLast(3)
+        if (seeds.isEmpty() || !ready()) return emptyList()
+        val seedSet = seeds.toSet()
+        val lists = seeds.asReversed().mapNotNull { seed ->
+            val radio = runCatching { api.extras.radio("spotify:track:$seed") }.getOrNull() ?: return@mapNotNull null
+            runCatching { api.playlists.tracks(radio, 0, 50).items.map(::songOf).filter { it.spotifyTrackId !in seedSet } }.getOrNull()
+        }
+        if (lists.isEmpty()) return emptyList()
+        if (lists.size == 1) return lists.first()
+        val merged = ArrayList<SongsModel>(50)
+        val seen = HashSet<String>()
+        val maxLen = lists.maxOf { it.size }
+        for (i in 0 until maxLen) {
+            for (l in lists) {
+                val s = l.getOrNull(i) ?: continue
+                if (seen.add(s.spotifyTrackId)) merged.add(s)
+            }
+            if (merged.size >= 50) break
+        }
+        return merged
     }
 
     /** The radio playlist id for a track or artist uri (for "Go to song radio"). */

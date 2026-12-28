@@ -46,7 +46,7 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DragHandle
 import android.widget.Toast
-import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
+import androidx.compose.material.icons.rounded.LibraryAdd
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material.icons.rounded.RepeatOne
@@ -707,7 +707,7 @@ private fun QueueHeader(
             Spacer(Modifier.width(8.dp))
         }
         if (onSaveAsPlaylist != null) {
-            QueueToggle(Icons.AutoMirrored.Rounded.PlaylistAdd, stringResource(R.string.save_queue_as_playlist), false, onSaveAsPlaylist)
+            QueueToggle(Icons.Rounded.LibraryAdd, stringResource(R.string.save_queue_as_playlist), false, onSaveAsPlaylist)
             Spacer(Modifier.width(8.dp))
         }
         QueueToggle(Icons.AutoMirrored.Rounded.PlaylistAdd, stringResource(R.string.lbl_add_to_playlist), false, onAddToPlaylist)

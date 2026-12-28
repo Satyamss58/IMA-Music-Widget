@@ -3705,7 +3705,7 @@ object SongPlayer {
         if (_nowPlaying.value.contextUri != ctx || uri.isBlank() || LocalPlayer.active.value) return false
         val song = if (uri.startsWith("spotify:episode:") || uri.startsWith("spotify:chapter:")) uri.removePrefix("spotify:") else uri
         Log.d(TAG, "smart shuffle off: $ctx back in the list's order from ${_nowPlaying.value.uri}")
-        playSong(song, contextUri = ctx, order = plainOrder?.takeIf { it.first == ctx }?.second, positionMs = getCurrentPosition())
+        playSong(song, contextUri = ctx, order = plainOrder?.takeIf { it.first == ctx }?.second, positionMs = getCurrentPosition(), askExtensions = false)
         return true
     }
 
@@ -5086,7 +5086,10 @@ object SongPlayer {
         engineUriBeforeLocal = lastPageUri
         engineRepaused = false
         // The listen sync's page goes on to the new song itself (or is paused by it if that one is not synced).
-        if (playing && !AccountSync.holdsSpotify) command { api.player.pause() }
+        if (!AccountSync.holdsSpotify && (playing || NativeAudio.holdsPlayback || api.player.state.value?.isPaused == false)) {
+            NativeAudio.cancelPendingPlayNow()
+            command { api.player.pause() }
+        }
         playing = false
         // The local player keeps the output open itself; the engine's states, which
         // would close the silent stream, are ignored while it plays.
@@ -5115,6 +5118,11 @@ object SongPlayer {
         if (s.isPaused) return true
         // An extension mirrors its own song in the page, muted: that is not the engine taking over.
         if (api.player.localMute) return true
+        if (!LocalPlayer.playWhenReady() && NativeAudio.holdsPlayback) {
+            Log.i(TAG, "engine playing while local is paused: the local player yields")
+            LocalPlayer.stop()
+            return false
+        }
         // The page's last states from before the pause reached it.
         if (SystemClock.elapsedRealtime() - localStartedAt < LOCAL_GRACE_MS) return true
         // The page just (re)loaded, often on a reconnect: its restored session reports playing
