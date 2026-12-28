@@ -2708,14 +2708,18 @@ object SongPlayer {
         webSpotifyDue = null
         webSpotifyFallback = false
         if (YtmWebPlayback.isSource && id == com.music.spotui.extensions.ACCOUNT_SOURCE) {
-            ext.setSessionSource(id)
             if (!YtmWebPlayback.playWhenReady) {
                 webSpotifyDue = _nowPlaying.value.uri
                 done(SourceSwitch.PLAYING)
             } else {
                 val np = _nowPlaying.value
                 val at = getCurrentPosition()
+                val tid = trackIdOf(np.uri)
                 YtmWebPlayback.stop()
+                if (tid.isNotBlank()) {
+                    spotifyPlayed.add(tid)
+                    spotifyFallbackId = tid
+                }
                 playSong(np.uri, contextUri = np.contextUri.ifBlank { null }, positionMs = at, askExtensions = false)
                 done(SourceSwitch.PLAYING)
             }
@@ -2725,9 +2729,11 @@ object SongPlayer {
             ext.setSessionSource(id); done(SourceSwitch.PLAYING); return
         }
         if (id == com.music.spotui.extensions.ACCOUNT_SOURCE) {
-            ext.setSessionSource(id)
             done(when {
-                !local -> SourceSwitch.PLAYING
+                !local -> {
+                    if (trackId.isNotBlank() && ext.hasAudioSource()) spotifyFallbackId = trackId
+                    SourceSwitch.PLAYING
+                }
                 t == null || streamed.isBlank() || elsewhere -> SourceSwitch.NEXT_SONG
                 // Paused: it stays paused where it is, the user's next play plays it on Spotify from there.
                 !LocalPlayer.playWhenReady() -> {
@@ -2810,8 +2816,7 @@ object SongPlayer {
     private fun playDueOnSpotify(): Boolean {
         val due = spotifyDue.also { spotifyDue = null } ?: return false
         val t = LocalPlayer.current() ?: return false
-        val first = com.music.spotui.extensions.Extensions.sourceLine(app.myspoti.extensions.Action.AUDIO_SOURCE).firstOrNull()
-        if (!com.music.spotui.extensions.SessionSource.spotifyDue(due, streamedTrackId(t), first)) return false
+        if (due.isBlank() || due != streamedTrackId(t)) return false
         if (_activeDevice.value != null || routing || com.music.spotui.cast.CastPlayback.active) return false
         return playLocalOnSpotify(t, LocalPlayer.position(), "picked in the player while paused")
     }

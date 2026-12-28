@@ -255,9 +255,15 @@ fun PlaylistOptionsSheet(
             CoverChange.Keep -> null
         }
         if (optimisticCover != null) onCoverEdited?.invoke(optimisticCover)
-        val renamed = if (name != page.name) com.music.spotui.data.api.LibraryEdits.Rename(page.uri, name) else null
+        val detailsEdit = if (name != page.name || optimisticCover != null) {
+            com.music.spotui.data.api.LibraryEdits.Details(
+                page.uri,
+                name.takeIf { it != page.name },
+                optimisticCover,
+            )
+        } else null
         onDismiss()
-        com.music.spotui.data.api.LibraryEdits.run(context, renamed, write = {
+        com.music.spotui.data.api.LibraryEdits.run(context, detailsEdit, write = {
             if (name != page.name) MyspotiRuntime.api.playlists.rename(page.uri, name)
             if (description != page.description) MyspotiRuntime.api.playlists.setDescription(page.uri, description)
             when (cover) {
@@ -265,11 +271,16 @@ fun PlaylistOptionsSheet(
                 CoverChange.Remove -> MyspotiRuntime.api.playlists.setCover(page.uri, null)
                 CoverChange.Keep -> {}
             }
+            if (name != page.name || cover != CoverChange.Keep) {
+                com.music.spotui.data.api.LibraryFolders.changed()
+            }
+            if (cover != CoverChange.Keep) {
+                com.music.spotui.data.api.Api.invalidatePlaylist(page.uri.substringAfterLast(':'))
+            }
         }, onDone = { ok ->
             if (ok) {
                 android.widget.Toast.makeText(context, R.string.playlist_saved, android.widget.Toast.LENGTH_SHORT).show()
-                if (cover != CoverChange.Keep) {
-                    com.music.spotui.data.api.Api.invalidatePlaylist(page.uri.substringAfterLast(':'))
+                if (detailsEdit == null && cover != CoverChange.Keep) {
                     com.music.spotui.data.api.LibraryEdits.reloadSoon()
                 }
             } else {
