@@ -106,15 +106,22 @@ fun SavedInSheet(
         // last list of the level at once, read again behind it.
         // Bounded: a slow page never leaves the sheet on "Loading playlists" (reported), the last list, or the quick one, is shown.
         playlists = com.music.spotui.data.api.EditablePlaylists.cachedLevel(folder?.first)
-        playlists = kotlinx.coroutines.withTimeoutOrNull(PICKER_LOAD_MS) { com.music.spotui.data.api.EditablePlaylists.level(folder?.first) } ?: playlists ?: com.music.spotui.data.api.EditablePlaylists.load()
+        val loaded = kotlinx.coroutines.withTimeoutOrNull(PICKER_LOAD_MS) { com.music.spotui.data.api.EditablePlaylists.level(folder?.first) } ?: playlists ?: com.music.spotui.data.api.EditablePlaylists.load()
+        playlists = com.music.spotui.data.api.EditablePlaylists.withRecent(folder?.first, loaded)
     }
     androidx.activity.compose.BackHandler(enabled = folders.isNotEmpty()) { folders.removeAt(folders.lastIndex) }
 
     fun createNow() {
         val name = newName.trim().ifBlank { context.getString(R.string.my_playlist) }
+        val app = context.applicationContext
         creating = false
         newName = ""
-        SpotifySync.createPlaylistWithTrack(context, name, song.spotifyTrackId, folderUri = folder?.first)
+        SpotifySync.createPlaylistWithTrack(context, name, song.spotifyTrackId, folderUri = folder?.first) { ok ->
+            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                val msg = if (ok) app.getString(R.string.local_added_to, name) else app.getString(R.string.playlist_change_refused)
+                android.widget.Toast.makeText(app, msg, android.widget.Toast.LENGTH_SHORT).show()
+            }
+        }
         onDismiss()
     }
 
@@ -140,14 +147,14 @@ fun SavedInSheet(
                         fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 Text(
-                    stringResource(R.string.add_to_playlist_new_playlist_button_text),
-                    color = SpotifyGreen,
+                    stringResource(if (creating) R.string.add_to_playlist_button_cancel else R.string.add_to_playlist_new_playlist_button_text),
+                    color = if (creating) Color.Gray else SpotifyGreen,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
-                    ) { creating = true },
+                    ) { if (creating) { creating = false; newName = "" } else creating = true },
                 )
             }
 
@@ -173,28 +180,6 @@ fun SavedInSheet(
                         .padding(20.dp, 0.dp, 20.dp, 8.dp)
                         .clip(RoundedCornerShape(8.dp)),
                 )
-                Row(modifier = Modifier.padding(20.dp, 0.dp, 20.dp, 8.dp)) {
-                    Text(
-                        stringResource(R.string.create_playlist_create_button),
-                        color = SpotifyGreen,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                        ) { createNow() },
-                    )
-                    Spacer(Modifier.width(24.dp))
-                    Text(
-                        stringResource(R.string.add_to_playlist_button_cancel),
-                        color = Color.Gray,
-                        fontSize = 14.sp,
-                        modifier = Modifier.clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                        ) { creating = false; newName = "" },
-                    )
-                }
             }
 
             // ── Liked Songs ──
@@ -216,6 +201,7 @@ fun SavedInSheet(
                     }
                 },
             ) {
+                if (creating) { creating = false; newName = "" }
                 com.music.spotui.di.SongPlayer.setTrackSaved(song.spotifyTrackId, !liked)
                 onLikedChanged(!liked)
             }
@@ -260,6 +246,7 @@ fun SavedInSheet(
                                 )
                             },
                         ) {
+                            if (creating) { creating = false; newName = "" }
                             if (song.spotifyTrackId.isBlank()) return@SavedInRow
                             membership[pl.id] = !saved
                             // Refused by Spotify: back to the real state, and say so.
@@ -281,13 +268,14 @@ fun SavedInSheet(
                     }
                 }
             }
-            // Spotify's own "Done": closes the sheet once the changes are made.
-            Box(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 8.dp), contentAlignment = Alignment.Center) {
+            // Primary action pill: "Create" when creating a new playlist, "Done" otherwise.
+            Box(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 8.dp), contentAlignment = Alignment.Center) {
                 Text(
-                    stringResource(R.string.done),
-                    color = Color.Black, fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                    stringResource(if (creating) R.string.create_playlist_create_button else R.string.done),
+                    color = Color.Black, fontSize = 14.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.clip(RoundedCornerShape(50)).background(SpotifyGreen)
-                        .clickable(onClick = onDismiss).padding(horizontal = 36.dp, vertical = 12.dp),
+                        .clickable(onClick = { if (creating) createNow() else onDismiss() })
+                        .padding(horizontal = 26.dp, vertical = 9.dp),
                 )
             }
         }

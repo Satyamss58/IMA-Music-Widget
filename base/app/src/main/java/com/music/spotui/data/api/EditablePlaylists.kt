@@ -44,8 +44,30 @@ object EditablePlaylists {
     /** What [loadWithCovers] gave last, or null. */
     fun cachedWithCovers(): List<EditablePlaylist>? = kept(ALL)
 
+    private data class RecentCreated(val folderUri: String?, val playlist: EditablePlaylist, val untilMs: Long)
+    private val recentCreated = java.util.concurrent.CopyOnWriteArrayList<RecentCreated>()
+    private const val RECENT_SETTLE_MS = 30_000L
+
     /** What [level] gave last for [folderUri], or null. */
-    fun cachedLevel(folderUri: String?): List<EditablePlaylist>? = kept(folderUri ?: ROOT)
+    fun cachedLevel(folderUri: String?): List<EditablePlaylist>? = kept(folderUri ?: ROOT)?.let { withRecent(folderUri, it) }
+
+    fun withRecent(folderUri: String?, list: List<EditablePlaylist>): List<EditablePlaylist> {
+        val now = System.currentTimeMillis()
+        recentCreated.removeAll { it.untilMs < now }
+        val extras = recentCreated.filter { it.folderUri == folderUri }.map { it.playlist }
+            .filter { created -> list.none { it.id == created.id } }
+        return if (extras.isEmpty()) list else extras + list
+    }
+
+    fun recordCreated(id: String, name: String, trackCount: Int, folderUri: String?) {
+        if (id.isBlank()) return
+        ids = null; idsAt = 0L
+        val key = folderUri ?: ROOT
+        shown.remove(key); shown.remove(ALL)
+        runCatching { prefs().edit().remove(key).remove(ALL).apply() }
+        recentCreated.removeAll { it.playlist.id == id }
+        recentCreated.add(0, RecentCreated(folderUri, EditablePlaylist(id, name, trackCount, null), System.currentTimeMillis() + RECENT_SETTLE_MS))
+    }
 
     private const val PREF = "playlist_pickers"
     private fun prefs() = com.music.spotui.di.Graph.app.getSharedPreferences(PREF, android.content.Context.MODE_PRIVATE)
@@ -81,7 +103,7 @@ object EditablePlaylists {
 
     /** Sign-out: nothing of the account's playlists is kept. */
     fun clear() {
-        shown.clear(); covers.clear(); ids = null
+        shown.clear(); covers.clear(); recentCreated.clear(); ids = null
         prefs().edit().clear().apply()
     }
 
