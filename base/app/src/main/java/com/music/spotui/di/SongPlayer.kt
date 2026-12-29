@@ -363,7 +363,7 @@ object SongPlayer {
                 if (com.music.spotui.extensions.Extensions.hasAudioSource()) {
                     kotlinx.coroutines.delay(6_000L)
                 }
-                if (MyspotiRuntime.spotify.ready.value && NativeAudio.on && _activeDevice.value == null && acceptsSessionUpdates()) {
+                if (MyspotiRuntime.spotify.ready.value && NativeAudio.on && _activeDevice.value == null && acceptsSessionUpdates() && !LocalPlayer.active.value && !routing) {
                     runCatching { NativeAudio.ready() }
                 }
             }
@@ -616,7 +616,7 @@ object SongPlayer {
         scope.launch {
             api.ready.collect { ready ->
                 if (!ready) return@collect
-                if (NativeAudio.on && _activeDevice.value == null && acceptsSessionUpdates() && NativeAudio.current.value == null) {
+                if (NativeAudio.on && _activeDevice.value == null && acceptsSessionUpdates() && NativeAudio.current.value == null && !com.music.spotui.extensions.Extensions.hasAudioSource()) {
                     scope.launch { runCatching { NativeAudio.ready() } }
                 }
                 pageReadyAt = SystemClock.elapsedRealtime()
