@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.1
+
+- New modern UI and redesigned settings
+- Smoother playback and faster song skips
+- Instant album art loading
+- Bug fixes and performance improvements
+
 ## 1.3.0
 • Faster startup and near instant track skipping with automatic 3 track preloading on Wi-Fi and mobile data.
 • Built in Ima-Flow audio source is now enabled by default for high quality streaming and offline downloads, with automatic Spotify fallback.
