@@ -1886,6 +1886,12 @@ object LocalPlayer {
         return (i + 1 until tracks.size).map { it to tracks[it] }
     }
 
+    /** The songs before the current one, in play order, with their index in the list. */
+    fun preceding(): List<Pair<Int, LocalTrack>> {
+        val i = exo?.currentMediaItemIndex ?: return emptyList()
+        return (0 until i.coerceIn(0, tracks.size)).map { it to tracks[it] }
+    }
+
     /** How many of [upcoming] the user queued (they come first). */
     fun queuedCount(): Int = exo?.let { LocalQueueOrder.queuedAfter(tracks, it.currentMediaItemIndex, isQueued) } ?: 0
 
