@@ -1458,7 +1458,10 @@ object SongPlayer {
             refreshDevice()
             // The engine moved on by itself from a song no extension had: the new one is asked there.
             if (playing && !adState.value) main.post {
-                if (_nowPlaying.value.uri == uri) backToExtensions(song, leftId, upcomingSongs(song), spotifyFirst = false) { intendPlaying(); playing = true; transport { api.player.resume() } }
+                if (_nowPlaying.value.uri == uri) {
+                    armExtensionReentry(leftId)
+                    backToExtensions(song, leftId, upcomingSongs(song), spotifyFirst = false) { intendPlaying(); playing = true; transport { api.player.resume() } }
+                }
             }
         }
         val mv = com.music.spotui.video.MusicVideoController
@@ -2901,6 +2904,14 @@ object SongPlayer {
      * the main thread): they had nothing, the engine goes on. False: the engine goes on as usual.
      * Going [forward] off a song of the local queue, the song after it there is asked, not the engine's.
      */
+    /** Arms extension re-entry when Spotify is playing locally while an audio-source extension leads. */
+    private fun armExtensionReentry(trackId: String) {
+        if (spotifyFallbackId == null && _activeDevice.value == null && !LocalPlayer.active.value &&
+            !routing && trackId.isNotBlank() && com.music.spotui.extensions.Extensions.hasAudioSource()) {
+            spotifyFallbackId = trackId
+        }
+    }
+
     private fun backToExtensions(
         asked: SongsModel, leftId: String, songs: List<SongsModel>, forward: Boolean = true,
         spotifyFirst: Boolean = true, fallback: () -> Unit,
@@ -3335,6 +3346,7 @@ object SongPlayer {
             android.widget.Toast.makeText(Graph.app, app.myspoti.engine.R.string.spotify_limited, android.widget.Toast.LENGTH_SHORT).show()
             return
         }
+        armExtensionReentry(trackIdOf(_nowPlaying.value.uri))
         // A cold extension lookup must not hold a skip off a Spotify fallback. Dispatch it
         // through the same transport and burst rules as any other Spotify skip.
         if (pendingSkips == 0 && (NativeAudio.on || SystemClock.elapsedRealtime() - skipSentAt >= MIN_SKIP_GAP_MS)) _queue.value.let { it.queued + it.nextUp }.firstOrNull()?.song?.let { t ->
@@ -3613,6 +3625,7 @@ object SongPlayer {
             return
         }
         cancelBurst()
+        armExtensionReentry(trackIdOf(_nowPlaying.value.uri))
         // Off a song Spotify played for want of an extension (a previous that goes back a song).
         if (getCurrentPosition() <= 3_000) _nowPlaying.value.prev?.let { t ->
             val songs = listOf(t) + upcomingSongs(_queue.value.current ?: t).filter { it.spotifyTrackId != t.spotifyTrackId }
