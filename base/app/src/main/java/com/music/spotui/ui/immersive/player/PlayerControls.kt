@@ -67,6 +67,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.withFrameMillis
+import androidx.lifecycle.repeatOnLifecycle
 import com.music.spotui.ui.look.SweptLine
 import com.music.spotui.ui.look.SweptLyricLine
 import com.music.spotui.ui.look.toSwept
@@ -318,12 +319,16 @@ internal fun CurrentLyricLine(
     val loadedLyrics = (lyricsState as? LyricsViewModel.State.Loaded)?.lyrics
     val wordMode = remember(loadedLyrics) { loadedLyrics?.lines?.any { !it.words.isNullOrEmpty() } == true }
     val clock = remember { mutableLongStateOf(currentPosition().coerceAtLeast(0L)) }
-    LaunchedEffect(playing, wordMode, loadedLyrics) {
+    val lyricLifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(playing, wordMode, loadedLyrics, lyricLifecycle) {
         clock.longValue = currentPosition().coerceAtLeast(0L)
         if (!playing || !wordMode) return@LaunchedEffect
-        while (true) {
-            withFrameMillis {
-                clock.longValue = currentPosition().coerceAtLeast(0L)
+        lyricLifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
+            while (true) {
+                withFrameMillis {
+                    clock.longValue = currentPosition().coerceAtLeast(0L)
+                }
+                kotlinx.coroutines.delay(38L)
             }
         }
     }
@@ -466,7 +471,7 @@ internal fun PlayerScrubber(
     onSourceLong: (() -> Unit)? = null,
 ) {
     val scrub = rememberPlayerScrub(state.title, state.positionMs, state.durationMs)
-    val frame = rememberFrameClock(state.playing && !state.buffering, fps = 15)
+    val frame = rememberFrameClock(state.playing && !state.buffering, fps = 4)
     val tint = LocalPlayerTint.current
     Column(Modifier.fillMaxWidth().graphicsLayer { alpha = state.blend?.let { 0.3f + 0.7f * it.wordsAlpha() } ?: 1f }) {
         ThinSlider(
@@ -736,40 +741,41 @@ private fun ShimmerText(
     modifier: Modifier = Modifier,
     baseAlpha: Float = 0.55f,
 ) {
-    val transition = rememberInfiniteTransition(label = "losslessShimmer")
-    val progress = transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 3_000, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "losslessShimmerProgress",
-    )
+    val progress = remember(text) { androidx.compose.animation.core.Animatable(0f) }
+    val settled = remember(text) { androidx.compose.runtime.mutableStateOf(false) }
+    LaunchedEffect(text) {
+        settled.value = false
+        repeat(2) {
+            progress.snapTo(0f)
+            progress.animateTo(1f, tween(durationMillis = 1_800, easing = LinearEasing))
+        }
+        settled.value = true
+    }
     val tint = LocalPlayerTint.current
     val baseColor = tint.copy(alpha = baseAlpha)
+    val fx = if (settled.value) modifier else modifier
+        .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+        .drawWithContent {
+            drawContent()
+            val width = size.width
+            val band = width * 0.6f
+            val center = -band + progress.value * (width + 2f * band)
+            drawRect(
+                brush = Brush.linearGradient(
+                    colorStops = arrayOf(0f to baseColor, 0.5f to tint, 1f to baseColor),
+                    start = Offset(center - band, 0f),
+                    end = Offset(center + band, 0f),
+                ),
+                blendMode = BlendMode.SrcIn,
+            )
+        }
     Text(
         text = text,
         style = style,
-        color = tint,
+        color = if (settled.value) tint.copy(alpha = 0.88f) else tint,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
-        modifier = modifier
-            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-            .drawWithContent {
-                drawContent()
-                val width = size.width
-                val band = width * 0.6f
-                val center = -band + progress.value * (width + 2f * band)
-                drawRect(
-                    brush = Brush.linearGradient(
-                        colorStops = arrayOf(0f to baseColor, 0.5f to tint, 1f to baseColor),
-                        start = Offset(center - band, 0f),
-                        end = Offset(center + band, 0f),
-                    ),
-                    blendMode = BlendMode.SrcIn,
-                )
-            },
+        modifier = fx,
     )
 }
 

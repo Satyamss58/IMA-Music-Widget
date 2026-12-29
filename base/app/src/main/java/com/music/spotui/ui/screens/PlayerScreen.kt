@@ -252,7 +252,7 @@ fun PlayerScreen(navController: NavController) {
     val barFps = run {
         val d = com.music.spotui.video.MusicVideoController.duration()
         val widthPx = context.resources.displayMetrics.widthPixels
-        if (d > 0) (widthPx * 1000L / d).toInt().coerceIn(4, 15) else 15
+        if (d > 0) (widthPx * 1000L / d).toInt().coerceIn(2, 5) else 4
     }
     val frame = com.music.spotui.ui.components.rememberFrameClock(songPlayingState && !audioBuffering, fps = barFps)
 
