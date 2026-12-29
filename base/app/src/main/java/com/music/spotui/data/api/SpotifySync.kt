@@ -2,6 +2,7 @@ package com.music.spotui.data.api
 
 import android.content.Context
 import android.util.Log
+import app.myspoti.host.android.AppLog
 import app.myspoti.host.android.MyspotiRuntime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -168,7 +169,10 @@ object SpotifySync {
         var tracksAdded = true
         LibraryEdits.run(context, edit, write = {
             val uri = api.playlists.create(title, folderUri)
-            LibraryEdits.resolve(edit, edit.entry.copy(spotifyId = uri.substringAfterLast(':'), uri = uri))
+            val newId = uri.substringAfterLast(':')
+            AppLog.d("playlist created: $title -> $uri (tracks=${cleanIds.size})")
+            LibraryEdits.resolve(edit, edit.entry.copy(spotifyId = newId, uri = uri))
+            EditablePlaylists.recordCreated(newId, title, cleanIds.size, folderUri)
             Api.HomeCache.libraryRoot = null
             folderUri?.let { Api.HomeCache.folders.remove(it) }
             if (cleanIds.isNotEmpty()) {

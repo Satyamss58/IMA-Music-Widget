@@ -26,7 +26,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
- * A notification when an artist the user follows releases something (asked on Reddit, Discord
+ * A notification when an artist the user follows releases something (asked on Reddit, community
  * and GitHub #125 #130): Spotify's own "What's New" feed is read while the app runs, at most
  * every [GAP_MS], and what it did not hold the last time is said, five at most, a tap opening
  * the release. The first read only remembers the feed: nothing old is announced.

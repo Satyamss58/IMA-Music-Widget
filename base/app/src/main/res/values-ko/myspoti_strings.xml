@@ -145,9 +145,7 @@
     <string name="color_purple">보라</string>
     <string name="color_pink">분홍색</string>
     <string name="color_orange">주황색</string>
-    <string name="about_detail">버전, Discord 커뮤니티, 소스 코드</string>
-    <string name="about_discord">불화</string>
-    <string name="about_discord_detail">뉴스, 도움말 및 아이디어: 커뮤니티에 가입하세요</string>
+    <string name="about_detail">Version and source code</string>
     <string name="about_github">소스 코드</string>
     <string name="about_github_detail">GitHub의 릴리스, 문제 및 코드</string>
     <string name="about_free">무료, 오픈 소스, 광고 없음. Spotify 와 관련이 없습니다.</string>
@@ -878,11 +876,6 @@
     <string name="app_log_collecting">로그 수집 중…</string>
     <string name="app_log_copied">로그가 복사되었습니다.</string>
     <string name="app_log_failed">앱 로그를 읽을 수 없습니다.</string>
-    <string name="community_discord_title">IMA 커뮤니티에 가입하세요</string>
-    <string name="community_discord_message">IMA 에는 이제 Discord 서버가 있습니다. GitHub 저장소를 사용할 수 없게 되면 우리와 연락을 주고받고 업데이트를 찾으세요.</string>
-    <string name="community_discord_open">오픈 디스코드</string>
-    <string name="community_discord_later">나중에</string>
-    <string name="community_discord_failed">디스코드를 열 수 없습니다</string>
     <string name="lyrics_hide_translation">번역 숨기기</string>
     <string name="lyrics_show_translate_button">번역 버튼 표시</string>
     <string name="lyrics_button_detail">가사 화면에서</string>

@@ -118,9 +118,7 @@
     <string name="color_purple">Roxo</string>
     <string name="color_pink">Rosa</string>
     <string name="color_orange">Laranja</string>
-    <string name="about_detail">Versão, comunidade Discord, código-fonte</string>
-    <string name="about_discord">Discord</string>
-    <string name="about_discord_detail">Novidades, ajuda e ideias: junta-te à comunidade</string>
+    <string name="about_detail">Version and source code</string>
     <string name="about_github">Código-fonte</string>
     <string name="about_github_detail">Versões, issues e código no GitHub</string>
     <string name="about_free">Gratuito, de código aberto e sem anúncios. Não afiliado ao Spotify.</string>
@@ -753,11 +751,6 @@
     <string name="app_log_collecting">A recolher registo…</string>
     <string name="app_log_copied">Registo copiado</string>
     <string name="app_log_failed">Não foi possível ler o registo</string>
-    <string name="community_discord_title">Comunidade IMA</string>
-    <string name="community_discord_message">O IMA tem agora um servidor Discord. Junta-te para manter o contacto e receber atualizações se o repositório GitHub ficar indisponível.</string>
-    <string name="community_discord_open">Abrir Discord</string>
-    <string name="community_discord_later">Mais tarde</string>
-    <string name="community_discord_failed">Não foi possível abrir o Discord</string>
     <string name="lyrics_hide_translation">Ocultar tradução</string>
     <string name="lyrics_show_translate_button">Mostrar botão de tradução</string>
     <string name="lyrics_button_detail">No ecrã da letra</string>

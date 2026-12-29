@@ -552,9 +552,12 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
 
     fun load() = load(firstWatchMs = LOAD_WATCH_MS)
 
+    private var loadAskedAtMs = 0L
+
     private fun load(firstWatchMs: Long) = main.post {
         pageStarts = 0
         loadAsked = true
+        loadAskedAtMs = android.os.SystemClock.elapsedRealtime()
         view.loadUrl(playerRoot())
         watchLoad(playerRoot(), attempt = 1, firstWatchMs)
     }
@@ -998,7 +1001,7 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
         if (visible) view.postInvalidateOnAnimation()
         // Now in a window: a first navigation that never started gets another go. Not over a
         // sign-in page being opened on a new view (another account's, or after a dead renderer).
-        if (loadAsked && _url.value.isEmpty() && pageStarts == 0 && _loginLoad.value == LoginLoad.NONE) view.loadUrl(playerRoot())
+        if (loadAsked && _url.value.isEmpty() && pageStarts == 0 && _loginLoad.value == LoginLoad.NONE && android.os.SystemClock.elapsedRealtime() - loadAskedAtMs >= REBUILD_WATCH_MS) view.loadUrl(playerRoot())
     }
 
     /**

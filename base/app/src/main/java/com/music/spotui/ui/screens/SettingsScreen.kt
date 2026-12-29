@@ -40,7 +40,16 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.DownloadForOffline
+import androidx.compose.material.icons.outlined.Extension
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.LibraryMusic
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Subtitles
+import androidx.compose.material.icons.outlined.VolumeUp
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -81,25 +90,32 @@ fun SettingsScreen(navController: NavController) {
     // A page inside Settings: back returns to the tab.
     var sub by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
     androidx.activity.compose.BackHandler(enabled = sub != null) { sub = null }
-    // One tab per group (see below); kept up here so a search hit can open one.
-    var tab by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(0) }
-    // Settings' search: null while closed.
+    val tabs = listOf(R.string.settings_section_playback, R.string.settings_sources_tab, R.string.settings_section_lyrics, R.string.settings_section_downloads,
+        R.string.settings_tab_appearance, R.string.settings_tab_about, R.string.accounts_title, R.string.settings_section_library)
+    var activeTab by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<Int?>(null) }
+    androidx.activity.compose.BackHandler(enabled = sub == null && activeTab != null) { activeTab = null }
     var query by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
     androidx.activity.compose.BackHandler(enabled = query != null) { query = null }
     Column(Modifier.fillMaxSize().background(com.music.spotui.ui.theme.PageFill).statusBarsPadding()) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(4.dp)) {
-            IconButton(onClick = { if (sub != null) sub = null else navController.popBackStack() }) {
+        Box(modifier = Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 4.dp)) {
+            IconButton(
+                onClick = { when { sub != null -> sub = null; activeTab != null -> activeTab = null; else -> navController.popBackStack() } },
+                modifier = Modifier.align(Alignment.CenterStart),
+            ) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.accessibility_navigate_back), tint = AppText)
             }
-            Text(stringResource(when (sub) {
-                SUB_TRANSITIONS -> R.string.settings_transitions_title
-                SUB_NORMALIZE_VOLUME -> R.string.settings_normalize_volume_title
-                SUB_WALLPAPER -> R.string.wallpaper_title
-                SUB_THEMES -> R.string.themes_title
-                else -> R.string.settings_title
-            }),
-                color = AppText, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            if (sub == null) IconButton(onClick = { query = if (query == null) "" else null }) {
+            Text(
+                stringResource(when (sub) {
+                    SUB_TRANSITIONS -> R.string.settings_transitions_title
+                    SUB_NORMALIZE_VOLUME -> R.string.settings_normalize_volume_title
+                    SUB_WALLPAPER -> R.string.wallpaper_title
+                    SUB_THEMES -> R.string.themes_title
+                    else -> activeTab?.let { tabs[it] } ?: R.string.settings_title
+                }),
+                color = AppText, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.align(Alignment.Center).padding(horizontal = 52.dp),
+            )
+            if (sub == null) IconButton(onClick = { query = if (query == null) "" else null }, modifier = Modifier.align(Alignment.CenterEnd)) {
                 Icon(androidx.compose.material.icons.Icons.Default.Search, contentDescription = stringResource(R.string.settings_search), tint = AppText)
             }
         }
@@ -130,7 +146,7 @@ fun SettingsScreen(navController: NavController) {
                                 query = null
                                 when (h.place) {
                                     SUB_TRANSITIONS, SUB_NORMALIZE_VOLUME, SUB_WALLPAPER, SUB_THEMES -> sub = h.place
-                                    else -> tab = h.place.toInt()
+                                    else -> activeTab = h.place.toInt()
                                 }
                             }.padding(horizontal = 20.dp, vertical = 10.dp),
                         ) {
@@ -169,26 +185,38 @@ fun SettingsScreen(navController: NavController) {
             }
             return@Column
         }
-        // One tab per group, shown in [TAB_ORDER]: where the music comes from first (the music
-        // account, then the sources that play and download), then how it is listened to, then the app.
-        val tabs = listOf(R.string.settings_section_playback, R.string.settings_sources_tab, R.string.settings_section_lyrics, R.string.settings_section_downloads,
-            R.string.settings_tab_appearance, R.string.settings_tab_about, R.string.accounts_title, R.string.settings_section_library)
-        androidx.compose.material3.ScrollableTabRow(
-            selectedTabIndex = TAB_ORDER.indexOf(tab).coerceAtLeast(0), containerColor = Color.Transparent, contentColor = AppText, edgePadding = 12.dp,
-            indicator = { positions ->
-                androidx.compose.material3.TabRowDefaults.SecondaryIndicator(
-                    Modifier.tabIndicatorOffset(positions[TAB_ORDER.indexOf(tab).coerceAtLeast(0)]), color = com.music.spotui.ui.theme.AppAccent)
-            },
-            divider = { HorizontalDivider(color = tone(0xFF2A2A2A)) },
-        ) {
-            TAB_ORDER.forEach { i ->
-                androidx.compose.material3.Tab(
-                    selected = tab == i, onClick = { tab = i },
-                    text = { Text(stringResource(tabs[i]), fontSize = 14.sp, fontWeight = if (tab == i) FontWeight.Bold else FontWeight.Normal) },
-                    selectedContentColor = AppText, unselectedContentColor = AppMuted,
-                )
+        if (activeTab == null) {
+            Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding()) {
+                Spacer(Modifier.height(6.dp))
+                TAB_ORDER.forEach { i ->
+                    val (icon, subline) = when (i) {
+                        TAB_ACCOUNT -> Icons.Outlined.AccountCircle to "Account · Sync · Transfer"
+                        TAB_SOURCES -> Icons.Outlined.Extension to "Extensions · Audio & download order"
+                        0 -> Icons.Outlined.VolumeUp to "Gapless · AutoMix · Volume · Quality"
+                        TAB_LIBRARY -> Icons.Outlined.LibraryMusic to "Hidden songs · Live radio · Home"
+                        TAB_LYRICS -> Icons.Outlined.Subtitles to "Synced lyrics · Translations · Style"
+                        TAB_DOWNLOADS -> Icons.Outlined.DownloadForOffline to "Offline downloads · Storage · Cache"
+                        TAB_LOOK -> Icons.Outlined.Palette to "Look · Themes · Wallpaper · Display"
+                        else -> Icons.Outlined.Info to "Version · Diagnostics · Updates"
+                    }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth().clickable { activeTab = i }.padding(horizontal = 20.dp, vertical = 14.dp),
+                    ) {
+                        Icon(icon, contentDescription = null, tint = AppText, modifier = Modifier.size(24.dp))
+                        Spacer(Modifier.width(18.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(tabs[i]), color = AppText, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Spacer(Modifier.height(2.dp))
+                            Text(subline, color = AppMuted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                }
+                Spacer(Modifier.height(com.music.spotui.ui.components.bottomBarsSpace()))
             }
+            return@Column
         }
+        val tab = activeTab!!
         Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(androidx.compose.runtime.key(tab) { rememberScrollState() }).navigationBarsPadding()) { // each tab opens at its top
             // The first source of each order, when it is an extension announcing settings in that tab.
             val registry by com.music.spotui.extensions.Extensions.registry.collectAsStateWithLifecycle()
@@ -451,7 +479,7 @@ fun SettingsScreen(navController: NavController) {
             ext?.let { ExtensionSectionSettings(it) }
             // Where downloads come from: the download-source extensions, in the order they are asked.
             if (com.music.spotui.extensions.Extensions.sources(app.myspoti.extensions.Action.DOWNLOAD_SOURCE).isNotEmpty()) Column(
-                Modifier.fillMaxWidth().clickable { tab = TAB_SOURCES }.padding(horizontal = 20.dp, vertical = 10.dp),
+                Modifier.fillMaxWidth().clickable { activeTab = TAB_SOURCES }.padding(horizontal = 20.dp, vertical = 10.dp),
             ) {
                 Text(stringResource(R.string.sources_download_title), color = AppText, fontSize = 16.sp)
                 Text(sourceLineSummary(app.myspoti.extensions.Action.DOWNLOAD_SOURCE).orEmpty(), color = AppMuted, fontSize = 12.sp)

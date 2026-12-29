@@ -81,8 +81,8 @@ import androidx.compose.material.icons.Icons
 
 import androidx.compose.material.icons.rounded.Equalizer
 import androidx.compose.material.icons.rounded.MoreHoriz
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.StarBorder
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -138,6 +138,10 @@ import com.bumptech.glide.integration.compose.placeholder
 import com.music.spotui.ui.components.DevicesSheet
 import com.music.spotui.ui.immersive.sheets.ImmersiveSongOptionsSheet
 import com.music.spotui.ui.immersive.Immersive
+import com.music.spotui.ui.immersive.shell.LocalImmersiveBackdrop
+import com.music.spotui.ui.immersive.shell.backdrop.backdrops.layerBackdrop
+import com.music.spotui.ui.immersive.shell.rememberImmersiveBackdrop
+import com.music.spotui.ui.immersive.shell.rememberLiquidGlassActive
 import com.music.spotui.ui.immersive.lyrics.ImmersiveLyricsPanel
 import com.music.spotui.ui.immersive.lyrics.ImmersiveQueuePanel
 import com.music.spotui.ui.look.MeshGradientBackground
@@ -167,7 +171,7 @@ private val ART_BOX_TOP_PAD = 8.dp
 private val DISMISS_STRIP_HEIGHT = 32.dp
 
 /** The player's side margin. Scrollable panels reach back across it. */
-internal val PLAYER_GUTTER = 30.dp
+internal val PLAYER_GUTTER = 24.dp
 
 /**
  * How wide the player's content is ever allowed to get: a sleeve and a volume slider stretched
@@ -464,7 +468,25 @@ private fun rememberNeighborCovers(): Pair<String?, String?> {
         ?: np.next?.coverUri?.takeIf { it.isNotBlank() })
     val prev = prevRaw?.let(app.myspoti.host.android.Covers::large)
     val next = nextRaw?.let(app.myspoti.host.android.Covers::large)
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(prev, next, queue) {
+        if (com.music.spotui.data.DataSaver.active) return@LaunchedEffect
+        val urls = (listOfNotNull(prev, next) + queue.queued.take(3).map { it.song.coverUri } + queue.nextUp.take(3).map { it.song.coverUri })
+            .filter { it.isNotBlank() }.map(app.myspoti.host.android.Covers::large).distinct()
+        runCatching {
+            val rm = com.bumptech.glide.Glide.with(ctx)
+            urls.forEach { rm.load(it).diskCacheStrategy(com.bumptech.glide.load.engine.DiskCacheStrategy.ALL).centerCrop().preload(COVER_DECODE_PX, COVER_DECODE_PX) }
+        }
+    }
     return prev to next
+}
+
+@Composable
+private fun rememberHeldCover(url: String): String {
+    val held = remember { mutableStateOf("") }
+    val cur = remember { mutableStateOf(url) }
+    if (url.isNotBlank() && url != cur.value) { held.value = cur.value; cur.value = url }
+    return held.value
 }
 
 @Composable
@@ -678,7 +700,11 @@ fun ImmersivePlayer(
         val landscape = window.playerSideBySide(maxWidth, maxHeight)
         val sidePane = window.large && maxWidth >= SIDE_PANE_MIN_WIDTH
         val playerWidth = maxWidth
-        PlayerBackdrop(palette, outgoingPalette, blend, state.coverUrl, shownCoverUrl, portrait = !landscape)
+        val playerBackdrop = rememberImmersiveBackdrop()
+        val playerGlassOn = rememberLiquidGlassActive()
+        Box(Modifier.fillMaxSize().then(if (playerGlassOn) Modifier.layerBackdrop(playerBackdrop) else Modifier)) {
+            PlayerBackdrop(palette, outgoingPalette, blend, state.coverUrl, shownCoverUrl, portrait = !landscape)
+        }
         if (canvasUrl != null) {
             com.music.spotui.ui.screens.CanvasVideo(
                 url = canvasUrl,
@@ -702,7 +728,7 @@ fun ImmersivePlayer(
             Box(Modifier.fillMaxSize().clickable(onClickLabel = stringResource(R.string.chrome_canvas_detail)) { canvasControls = true })
         } else {
         Box(Modifier.fillMaxSize().mixSqueeze(mixMotion)) {
-        CompositionLocalProvider(LocalPlayerTint provides tint) {
+        CompositionLocalProvider(LocalPlayerTint provides tint, LocalImmersiveBackdrop provides if (playerGlassOn) playerBackdrop else null) {
             if (landscape) LandscapePlayer(
                 state = state,
                 actions = actions,
@@ -742,7 +768,12 @@ fun ImmersivePlayer(
                 Box(Modifier.fillMaxSize()) {
                 Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
                 Box(Modifier.fillMaxWidth().zIndex(2f)) {
-                    PlayerDismissStrip(tint) { actions.close() }
+                    ImaPlayerTopBar(
+                        subtitle = "",
+                        showTitle = false,
+                        onClose = actions.close,
+                        onMore = if (navController != null && state.song != null) ({ showMenu = true }) else null,
+                    )
                 }
 
                 val lyricPreview = com.music.spotui.data.preferences.PlayerLyricsCardPref.shown && !state.adPlaying
@@ -759,7 +790,7 @@ fun ImmersivePlayer(
                     val spare = (maxHeight - ART_BOX_TOP_PAD - fullArt - titleGap - HEADER_HEIGHT - 16.dp)
                         .coerceAtLeast(0.dp)
                     val groupTop = spare / 2
-                    val heroBleedTop = statusTop + DISMISS_STRIP_HEIGHT
+                    val heroBleedTop = statusTop + IMA_TOP_BAR_HEIGHT
                     val heroBottomInBox = ART_BOX_TOP_PAD + spare + fullArt + ART_TITLE_GAP * 0.65f
                     fun p() = collapse.value
                     fun artWidth(): Dp = lerp(lerp(fullArt, maxWidth, coverSize), THUMB_SIZE, p())
@@ -800,7 +831,7 @@ fun ImmersivePlayer(
                             }
                             .onSizeChanged { if (panel == Panel.NONE && it.width > 0) coverSwipe.spanPx = it.width + activeGapPx }
                             .graphicsLayer {
-                                val framedCorner = lerp(14.dp, 8.dp, p())
+                                val framedCorner = lerp(20.dp, 10.dp, p())
                                 val corner = framedCorner * (1f - coverSize * (1f - p()))
                                 shape = RoundedCornerShape(corner)
                                 clip = heroMode || p() > 0.01f
@@ -865,7 +896,7 @@ fun ImmersivePlayer(
                                         alpha = (if (heroMode) 0.55f + 0.45f * progress else 0.35f + 0.65f * progress) * (1f - opened) * (1f - p())
                                         if (!heroMode) {
                                             shadowElevation = 12.dp.toPx() * progress * (1f - p()) * (1f - opened)
-                                            shape = RoundedCornerShape(lerp(14.dp, 8.dp, p()))
+                                            shape = RoundedCornerShape(lerp(20.dp, 10.dp, p()))
                                             clip = true
                                         }
                                     }
@@ -906,20 +937,25 @@ fun ImmersivePlayer(
                                     alpha = (1f - opened) * (1f - 0.18f * dragFrac) * coverSwipe.enterAlpha.value
                                     if (!heroMode) {
                                         shadowElevation = 14.dp.toPx() * (1f - p()) * (1f - opened)
-                                        shape = RoundedCornerShape(lerp(14.dp, 8.dp, p()))
+                                        shape = RoundedCornerShape(lerp(20.dp, 10.dp, p()))
                                         clip = true
                                     }
                                 }
                                 .background(Color.Black.copy(alpha = 0.18f)),
                         ) {
+                            val heldCover = rememberHeldCover(shownCoverUrl)
+                            val glideCtx = androidx.compose.ui.platform.LocalContext.current
                             GlideImage(
                                 model = shownCoverUrl.takeIf { it.isNotBlank() },
                                 contentDescription = null,
                                 contentScale = ContentScale.Crop,
-                                loading = placeholder(R.drawable.placeholder),
+                                loading = if (heldCover.isBlank()) placeholder(R.drawable.placeholder) else null,
                                 failure = placeholder(R.drawable.placeholder),
                                 modifier = Modifier.fillMaxSize().artworkLoop(PlayerSheet.open.value && state.playing && !state.buffering && !state.adPlaying && !canvasOn && panel == Panel.NONE),
-                                requestBuilderTransform = { it.override(COVER_DECODE_PX) },
+                                requestBuilderTransform = {
+                                    val b = it.override(COVER_DECODE_PX)
+                                    if (heldCover.isNotBlank()) b.thumbnail(com.bumptech.glide.Glide.with(glideCtx).load(heldCover).override(COVER_DECODE_PX).centerCrop()) else b
+                                },
                             )
                             if (coverSwipe.overrideCoverUrl == null && coverSwipe.outgoingCoverUrl == null) {
                                 SongBlendCover(blend, Modifier.fillMaxSize()) { it.override(COVER_DECODE_PX) }
@@ -1004,7 +1040,7 @@ fun ImmersivePlayer(
                     Box(
                         Modifier
                             .fillMaxWidth()
-                            .height(statusTop + DISMISS_STRIP_HEIGHT + 28.dp)
+                            .height(statusTop + IMA_TOP_BAR_HEIGHT + 28.dp)
                             .align(Alignment.TopCenter)
                             .graphicsLayer { alpha = coverSize * (1f - collapse.value).coerceIn(0f, 1f) }
                             .background(TopHeroScrim),
@@ -1084,7 +1120,6 @@ private fun rememberImmersiveCanvas(state: ImmersivePlayerState): String? {
     return (if (canvas.trackId == trackId) canvas.url else known).takeIf { allowed && trackId.isNotBlank() && !state.adPlaying }
 }
 
-@OptIn(ExperimentalGlideComposeApi::class)
 @Composable
 private fun PlayerBackdrop(
     palette: MeshPalette,
@@ -1094,29 +1129,21 @@ private fun PlayerBackdrop(
     coverUrl: String = "",
     portrait: Boolean = false,
 ) {
+    val active = if (blend == null) palette else lerp(outgoing, palette, blend.progress())
     MeshGradientBackground(
-        palette = if (blend == null) palette else lerp(outgoing, palette, blend.progress()),
+        palette = active,
         trackKey = trackKey,
-        colorFadeMillis = if (blend == null) 1400 else 250,
+        colorFadeMillis = if (blend == null) 1200 else 250,
     )
-    if (portrait && coverUrl.isNotBlank()) {
-        GlideImage(
-            model = coverUrl,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .fillMaxSize()
-                .graphicsLayer {
-                    scaleX = 1.35f
-                    scaleY = -1.35f
-                    alpha = 0.44f
-                },
-            requestBuilderTransform = { it.override(96).transform(BackdropBlurTransformation) },
+    Box(
+        Modifier.fillMaxSize().background(
+            Brush.verticalGradient(
+                0.0f to Color(0xFF0E1014).copy(alpha = 0.30f),
+                0.55f to Color(0xFF0E1014).copy(alpha = 0.44f),
+                1.0f to Color(0xFF0E1014).copy(alpha = 0.36f),
+            )
         )
-    }
-    if (portrait) {
-        Box(Modifier.fillMaxSize().background(PortraitBackdropShade))
-    }
+    )
 }
 
 private object BackdropBlurTransformation : com.bumptech.glide.load.resource.bitmap.BitmapTransformation() {
@@ -1200,6 +1227,7 @@ private fun RowScope.PlayerCredits(
     coverSwipe: CoverSwipeController,
     onMore: (() -> Unit)?,
     onCollapseLyrics: (() -> Unit)? = null,
+    showMoreButton: Boolean = false,
 ) {
     val lineH = if (state.adPlaying) 24.sp else 23.sp
     Column(
@@ -1234,7 +1262,7 @@ private fun RowScope.PlayerCredits(
             }
             Text(
                 text = if (state.adPlaying) stringResource(R.string.immersive_player_ad) else state.title,
-                style = Immersive.Title.copy(fontSize = 20.sp, lineHeight = lineH, fontWeight = FontWeight.Bold),
+                style = Immersive.Title.copy(fontSize = 22.sp, lineHeight = 27.sp, fontWeight = FontWeight.Bold),
                 color = Color.White,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -1249,8 +1277,8 @@ private fun RowScope.PlayerCredits(
             val lineScrolls = com.music.spotui.ui.components.rememberArtistLineScrolls(state.artist)
             Text(
                 text = credit?.takeIf { !lineScrolls.value } ?: androidx.compose.ui.text.AnnotatedString(state.artist),
-                style = Immersive.Title.copy(fontSize = 20.sp, lineHeight = lineH, fontWeight = FontWeight.W500),
-                color = tint.copy(alpha = 0.78f),
+                style = Immersive.Body.copy(fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.Normal),
+                color = Color.White.copy(alpha = 0.65f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 onTextLayout = { if (it.hasVisualOverflow) lineScrolls.value = true },
@@ -1262,30 +1290,40 @@ private fun RowScope.PlayerCredits(
     }
     Spacer(Modifier.width(10.dp))
     val actionsWidth by animateDpAsState(
-        if (onMore != null || onCollapseLyrics != null) 76.dp else 34.dp,
+        if ((showMoreButton && onMore != null) || onCollapseLyrics != null) 82.dp else 40.dp,
         tween(if (com.music.spotui.ui.look.rememberReduceMotion()) 0 else PANEL_TRAVEL_MS),
         label = "lyricsHeaderActionsWidth",
     )
-    // Keep the cover and credits in the same layout while the actions dissolve in place.
     Crossfade(targetState = onCollapseLyrics != null, modifier = Modifier.width(actionsWidth), label = "lyricsHeaderActions") { expanded ->
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.End) {
     if (expanded) {
         LyricsFullscreenActions(onCollapse = { onCollapseLyrics?.invoke() })
     } else {
-    CircleGlyph(
-        icon = if (state.liked) Icons.Rounded.Star else Icons.Rounded.StarBorder,
-        contentDescription = stringResource(if (state.liked) R.string.immersive_player_unlike else R.string.immersive_player_like),
-        onClick = actions.toggleLike,
-        active = state.liked,
-    )
-    if (onMore != null) {
-        Spacer(Modifier.width(8.dp))
-        CircleGlyph(
-            icon = Icons.Rounded.MoreHoriz,
-            contentDescription = stringResource(R.string.immersive_player_more),
-            onClick = onMore,
-        )
-    }
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .clip(CircleShape)
+                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
+                    com.music.spotui.di.Haptics.click()
+                    actions.toggleLike()
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            androidx.compose.material3.Icon(
+                imageVector = if (state.liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                contentDescription = stringResource(if (state.liked) R.string.immersive_player_unlike else R.string.immersive_player_like),
+                tint = if (state.liked) Immersive.Accent else Color.White.copy(alpha = 0.85f),
+                modifier = Modifier.size(25.dp),
+            )
+        }
+        if (showMoreButton && onMore != null) {
+            Spacer(Modifier.width(6.dp))
+            CircleGlyph(
+                icon = Icons.Rounded.MoreHoriz,
+                contentDescription = stringResource(R.string.immersive_player_more),
+                onClick = onMore,
+            )
+        }
     }
     }
     }
@@ -1314,31 +1352,44 @@ private fun PlayerControlsBlock(
         onSource = onSource,
         onSourceLong = onSourceLong,
     )
-    Spacer(Modifier.height(8.dp))
-    TransportRow(
+    Spacer(Modifier.height(if (compact) 10.dp else 16.dp))
+    ImaTransportRow(
         isPlaying = state.playing,
         isLoading = state.buffering,
-        onPrevious = onPreviousStep,
-        onPlayPause = actions.playPause,
-        onNext = onNextStep,
-        compact = compact,
-    )
-    Spacer(Modifier.height(if (showVolume) 12.dp else 6.dp))
-    if (showVolume) {
-        VolumeRow(volume)
-        Spacer(Modifier.height(6.dp))
-    }
-    PlayerActionRow(
-        lyricsOpen = lyricsOpen,
-        queueOpen = queueOpen,
         shuffleEnabled = state.shuffle || state.smart,
         smartEnabled = state.smart,
         repeatMode = state.repeatMode,
+        onToggleShuffle = actions.toggleShuffle,
+        onPrevious = onPreviousStep,
+        onPlayPause = actions.playPause,
+        onNext = onNextStep,
+        onCycleRepeat = actions.cycleRepeat,
+        compact = compact,
+    )
+    Spacer(Modifier.height(if (showVolume) 12.dp else 16.dp))
+    if (showVolume) {
+        VolumeRow(volume)
+        Spacer(Modifier.height(10.dp))
+    }
+    val upNextQueue by com.music.spotui.di.SongPlayer.engineQueue
+    val upNextNow by com.music.spotui.di.SongPlayer.nowPlaying
+    val nextTrackTitle = (
+        upNextQueue.queued.firstOrNull()?.song?.title?.takeIf { it.isNotBlank() }
+            ?: upNextQueue.nextUp.firstOrNull()?.song?.title?.takeIf { it.isNotBlank() }
+            ?: upNextNow.next?.title?.takeIf { it.isNotBlank() }
+        ).orEmpty()
+    val upNextLabel = nextTrackTitle.ifBlank {
+        state.contextName.ifBlank {
+            state.album.takeUnless { it.equals(state.title, ignoreCase = true) }.orEmpty()
+        }
+    }
+    ImaUpNextBar(
+        contextLabel = upNextLabel,
+        lyricsOpen = lyricsOpen,
+        queueOpen = queueOpen,
         deviceActive = state.deviceName != null,
         onToggleLyrics = onToggleLyrics,
         onToggleQueue = onToggleQueue,
-        onToggleShuffle = actions.toggleShuffle,
-        onCycleRepeat = actions.cycleRepeat,
         onOpenDevices = onOpenDevices,
     )
     // Buttons from extensions (player.buttons), under the player's own controls.
@@ -1485,14 +1536,19 @@ private fun LandscapePlayer(
                                         }
                                         .background(Color.Black.copy(alpha = 0.18f)),
                                 ) {
+                                    val heldCover = rememberHeldCover(shownCoverUrl)
+                                    val glideCtx = androidx.compose.ui.platform.LocalContext.current
                                     GlideImage(
                                         model = shownCoverUrl.takeIf { it.isNotBlank() },
                                         contentDescription = null,
                                         contentScale = ContentScale.Crop,
-                                        loading = placeholder(R.drawable.placeholder),
+                                        loading = if (heldCover.isBlank()) placeholder(R.drawable.placeholder) else null,
                                         failure = placeholder(R.drawable.placeholder),
                                         modifier = Modifier.fillMaxSize(),
-                                        requestBuilderTransform = { it.override(COVER_DECODE_PX) },
+                                        requestBuilderTransform = {
+                                            val b = it.override(COVER_DECODE_PX)
+                                            if (heldCover.isNotBlank()) b.thumbnail(com.bumptech.glide.Glide.with(glideCtx).load(heldCover).override(COVER_DECODE_PX).centerCrop()) else b
+                                        },
                                     )
                                     if (coverSwipe.overrideCoverUrl == null && coverSwipe.outgoingCoverUrl == null) {
                                         SongBlendCover(state.blend, Modifier.fillMaxSize()) { it.override(COVER_DECODE_PX) }
@@ -1516,7 +1572,7 @@ private fun LandscapePlayer(
                         onOpenLyrics = onToggleLyrics,
                     )
                     Row(Modifier.fillMaxWidth().height(HEADER_HEIGHT), verticalAlignment = Alignment.CenterVertically) {
-                        PlayerCredits(state, actions, tint, scrolls = true, collapse = { 0f }, coverSwipe = coverSwipe, onMore = onMore)
+                        PlayerCredits(state, actions, tint, scrolls = true, collapse = { 0f }, coverSwipe = coverSwipe, onMore = onMore, showMoreButton = true)
                     }
                     Spacer(Modifier.height(4.dp))
                     PlayerControlsBlock(

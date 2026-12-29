@@ -29,6 +29,8 @@ object LibraryEdits {
     private const val TAG = "LibraryEdits"
     /** How long a written edit keeps covering the list: past this Spotify's list is right. */
     private const val SETTLE_MS = 25_000L
+    /** Cover changes take longer to propagate in Spotify's library feed. */
+    private const val COVER_SETTLE_MS = 60_000L
     /** An edit whose write never answers does not hide the server's list for ever. */
     private const val MAX_WRITE_MS = 120_000L
 
@@ -45,6 +47,19 @@ object LibraryEdits {
     class Rename(private val uri: String, private val name: String) : Edit() {
         override fun apply(level: String?, list: List<LibraryEntry>) =
             list.map { if (it.matches(uri) && it.name != name) it.copy(name = name) else it }
+    }
+
+    class Details(val uri: String, private val name: String?, private val coverUri: String?) : Edit() {
+        val hasCover get() = coverUri != null
+        override fun apply(level: String?, list: List<LibraryEntry>) =
+            list.map {
+                if (!it.matches(uri)) it
+                else {
+                    val nextName = name ?: it.name
+                    val nextCover = coverUri ?: it.coverUri
+                    if (nextName == it.name && nextCover == it.coverUri) it else it.copy(name = nextName, coverUri = nextCover)
+                }
+            }
     }
 
     class Pin(private val uri: String, private val pinned: Boolean) : Edit() {
@@ -113,7 +128,8 @@ object LibraryEdits {
 
     /** The write went through: the edit keeps covering the list while Spotify's list catches up. */
     fun confirm(edit: Edit) {
-        find(edit)?.until = System.currentTimeMillis() + SETTLE_MS
+        val settle = if (edit is Details && edit.hasCover) COVER_SETTLE_MS else SETTLE_MS
+        find(edit)?.until = System.currentTimeMillis() + settle
         reloadSoon()
     }
 
@@ -123,7 +139,7 @@ object LibraryEdits {
 
     /** A change written elsewhere (a Blend joined): the library is read again a few times, the first read can still be the old one. */
     fun reloadSoon() {
-        scope.launch { for (wait in longArrayOf(1_500, 3_500, 7_000)) { delay(wait); _reloads.tryEmit(Unit) } }
+        scope.launch { for (wait in longArrayOf(1_500, 3_500, 7_000, 15_000)) { delay(wait); _reloads.tryEmit(Unit) } }
     }
 
     /** [uri] is back in the library (followed or saved again): an earlier removal no longer covers the list. */

@@ -96,6 +96,7 @@ fun PlaylistOptionsSheet(
     onChanged: () -> Unit,
     /** The name and description just saved, to show before Spotify has answered. */
     onEdited: (String, String) -> Unit,
+    onCoverEdited: ((String) -> Unit)? = null,
     onDeleted: () -> Unit,
     onProfile: (String) -> Unit,
     /** "Add to this playlist" (search and suggestions), on your own playlists. */
@@ -243,11 +244,26 @@ fun PlaylistOptionsSheet(
 
     if (editing) EditDetailsDialog(page, onDismiss = { editing = false }) { name, description, cover ->
         editing = false
-        // Name and description show at once, in the page and in the library; the cover needs the page again.
         if (name != page.name || description != page.description) onEdited(name, description)
-        val renamed = if (name != page.name) com.music.spotui.data.api.LibraryEdits.Rename(page.uri, name) else null
+        val optimisticCover = when (cover) {
+            is CoverChange.New -> runCatching {
+                val f = java.io.File(context.cacheDir, "playlist_cover_${page.uri.substringAfterLast(':')}_${System.currentTimeMillis()}.jpg")
+                f.writeBytes(cover.jpeg)
+                Uri.fromFile(f).toString()
+            }.getOrNull()
+            CoverChange.Remove -> ""
+            CoverChange.Keep -> null
+        }
+        if (optimisticCover != null) onCoverEdited?.invoke(optimisticCover)
+        val detailsEdit = if (name != page.name || optimisticCover != null) {
+            com.music.spotui.data.api.LibraryEdits.Details(
+                page.uri,
+                name.takeIf { it != page.name },
+                optimisticCover,
+            )
+        } else null
         onDismiss()
-        com.music.spotui.data.api.LibraryEdits.run(context, renamed, write = {
+        com.music.spotui.data.api.LibraryEdits.run(context, detailsEdit, write = {
             if (name != page.name) MyspotiRuntime.api.playlists.rename(page.uri, name)
             if (description != page.description) MyspotiRuntime.api.playlists.setDescription(page.uri, description)
             when (cover) {
@@ -255,10 +271,21 @@ fun PlaylistOptionsSheet(
                 CoverChange.Remove -> MyspotiRuntime.api.playlists.setCover(page.uri, null)
                 CoverChange.Keep -> {}
             }
+            if (name != page.name || cover != CoverChange.Keep) {
+                com.music.spotui.data.api.LibraryFolders.changed()
+            }
+            if (cover != CoverChange.Keep) {
+                com.music.spotui.data.api.Api.invalidatePlaylist(page.uri.substringAfterLast(':'))
+            }
         }, onDone = { ok ->
-            if (ok) android.widget.Toast.makeText(context, R.string.playlist_saved, android.widget.Toast.LENGTH_SHORT).show()
-            // Refused: the page goes back to what Spotify has; a new cover shows only once it is read again.
-            if (!ok || cover != CoverChange.Keep) onChanged()
+            if (ok) {
+                android.widget.Toast.makeText(context, R.string.playlist_saved, android.widget.Toast.LENGTH_SHORT).show()
+                if (detailsEdit == null && cover != CoverChange.Keep) {
+                    com.music.spotui.data.api.LibraryEdits.reloadSoon()
+                }
+            } else {
+                onChanged()
+            }
         })
     }
 

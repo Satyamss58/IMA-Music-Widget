@@ -83,12 +83,18 @@ internal object NerdStats {
     /** What is read, for both players; on the main thread (ExoPlayer's), with one call into the page. */
     suspend fun read(context: Context): List<NerdSection> = buildList {
         val local = LocalPlayer.active.value
-        if (local) add(exoSection(context))
+        val localPath = if (local) LocalPlayer.current()?.uri?.takeIf { it.scheme == "file" }?.path else null
+        val losslessHeader = if (localPath != null) {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                com.music.spotui.lossless.LosslessHeaderProbe.summaryForPath(localPath)
+            }
+        } else null
+        if (local) add(exoSection(context, losslessHeader))
         if (local) RadioNerdStats.section(context)?.let { add(it) }
         add(spotifySection(context, local))
     }
 
-    private fun exoSection(c: Context): NerdSection {
+    private fun exoSection(c: Context, losslessHeader: String? = null): NerdSection {
         val radio = com.music.spotui.radio.RadioPlayer.current() != null
         val rows = ArrayList<Pair<String, String>>()
         fun row(label: Int, value: String?) { if (!value.isNullOrBlank()) rows += c.getString(label) to value }
@@ -118,6 +124,7 @@ internal object NerdStats {
             val codecs = f.codecs?.takeIf { it != mime }?.let { " ($it)" }.orEmpty()
             row(R.string.nerd_codec, mime?.let { codecName(it) + codecs + (if (it.contains('/')) " · $it" else "") })
             row(R.string.nerd_container, f.containerMimeType)
+            if (!losslessHeader.isNullOrBlank()) rows += "Lossless header" to losslessHeader
             row(R.string.nerd_sample_rate, f.sampleRate.takeIf { it > 0 }?.let(::khz))
             row(R.string.nerd_bit_depth, bits(c, f.pcmEncoding) ?: stream?.bitDepth?.let { c.getString(R.string.nerd_bit_depth_announced, it) })
             row(R.string.nerd_channels, f.channelCount.takeIf { it > 0 }?.toString())

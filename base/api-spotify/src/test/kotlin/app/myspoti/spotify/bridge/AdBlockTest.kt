@@ -60,6 +60,9 @@ class AdBlockTest {
         assertTrue(AdBlock.isBlocked("https://cdn.adxcel.com/a.mp3"))
         assertTrue(AdBlock.isBlocked("https://media.amillionads.com/x.mp3"))
         assertTrue(AdBlock.isBlocked("https://audio-ak.scdn.co/mp3-ad/abc"))
+        assertTrue(AdBlock.isBlocked("https://aet.spotify.com/v1/event"))
+        assertTrue(AdBlock.isBlocked("https://spclient.wg.spotify.com/leavebehinds/v1/card"))
+        assertTrue(AdBlock.isBlocked("https://spclient.wg.spotify.com/sponsoredplaylist/v1/fetch"))
         // The trackers of the list too, on a Connect device only.
         assertTrue(AdBlock.isBlocked(tracker))
         assertTrue(AdBlock.isBlocked("https://www.google-analytics.com/collect"))

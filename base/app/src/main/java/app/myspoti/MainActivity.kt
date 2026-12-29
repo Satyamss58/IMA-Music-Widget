@@ -132,6 +132,10 @@ class MainActivity : AppCompatActivity() {
         accountChosen = com.music.spotui.ui.screens.Setup.accountSeen(this)
         // A TV has one look of its own and no setup to go through (no battery or file prompts there).
         if (tv) setupNeeded = false
+        val debuggable = applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0
+        val deferForSplash = !inPip && shouldPlayImaColdStartSplash() &&
+            !(debuggable && (intent.getBooleanExtra("showPlayer", false) || intent.getBooleanExtra("showLook", false)))
+        val appContentReady = mutableStateOf(!deferForSplash)
         root = FrameLayout(this)
         val compose = ComposeView(this).apply {
             setContent {
@@ -143,6 +147,13 @@ class MainActivity : AppCompatActivity() {
                         requestedOrientation = orientationFor(config)
                     }
                     androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
+                        if (!appContentReady.value) {
+                            androidx.compose.runtime.LaunchedEffect(Unit) {
+                                androidx.compose.runtime.withFrameNanos { }
+                                appContentReady.value = true
+                            }
+                        }
+                        if (appContentReady.value || inPip) {
                         // The music account first, Spotify's sign-in only when Spotify is the one chosen.
                         val entry = com.music.spotui.ui.screens.Onboarding.entry(
                             signedIn, accountChosen, com.music.spotui.data.preferences.AccountProviderPref.id,
@@ -222,6 +233,8 @@ class MainActivity : AppCompatActivity() {
                         if (inPip) {
                             if (pipSong) com.music.spotui.ui.components.PipSong() else com.music.spotui.ui.components.PipVideo()
                         }
+                        }
+                        ImaColdStartSplash(enabled = !inPip)
                     }
                 } } }
             }
@@ -231,17 +244,18 @@ class MainActivity : AppCompatActivity() {
         // Haptics (buttons, likes, the debug icon) go through this window.
         com.music.spotui.di.Haptics.attach(compose)
         // Debug builds: `am start ... --ez showPlayer true` shows the Web Player page full screen.
-        val debuggable = applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0
-        MyspotiRuntime.host.attach(root, visible = debuggable && intent.getBooleanExtra("showPlayer", false))
-        // The hidden page of the account provider other than Spotify (YouTube Music), when chosen.
-        com.music.spotui.di.YtmRuntime.attach(root)
-        // A new activity while the sign-in page is open (the system let the old one go while the user
-        // read the e-mail code): the page is still there and is put back in front as it was left. It
-        // used to stay hidden behind the welcome screen, and "Log in" started the flow over.
-        if (!signedIn && MyspotiRuntime.loginRequired.value && !withoutSpotify()) {
-            showingLogin = true
-            MyspotiRuntime.host.attach(root, visible = true)
+        val attachHosts = {
+            if (!isFinishing && !isDestroyed) {
+                MyspotiRuntime.host.attach(root, visible = debuggable && intent.getBooleanExtra("showPlayer", false))
+                // The hidden page of the account provider other than Spotify (YouTube Music), when chosen.
+                com.music.spotui.di.YtmRuntime.attach(root)
+                if (!signedIn && MyspotiRuntime.loginRequired.value && !withoutSpotify()) {
+                    showingLogin = true
+                    MyspotiRuntime.host.attach(root, visible = true)
+                }
+            }
         }
+        if (deferForSplash) root.post { attachHosts() } else attachHosts()
         showLook = debuggable && intent.getBooleanExtra("showLook", false)
         // Debug builds: `am start ... --ez resetLookOffer true` shows the new-look popup again.
         if (debuggable && intent.getBooleanExtra("resetLookOffer", false)) {

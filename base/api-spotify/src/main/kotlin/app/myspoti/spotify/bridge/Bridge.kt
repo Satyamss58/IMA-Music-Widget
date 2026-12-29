@@ -92,7 +92,7 @@ class Bridge(
 
     /**
      * The page posts its state several times a second while a song buffers (a "page state" line
-     * was the most frequent of every report, 755 in the Discord attachments). Logged when the song
+     * was the most frequent of every report, 755 in the community attachments). Logged when the song
      * or paused changes; a buffering flip of the same song at most every [STATE_EVERY_MS].
      */
     private fun stateWorthLogging(line: String, key: String): Boolean {

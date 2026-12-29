@@ -9,7 +9,7 @@ data class EnergyPolicy(
     val allowBackgroundLookups: Boolean = true,
     val progressFps: Int = 30,
     /** The word-by-word sweep of synced lyrics: 60 frames a second (the screen ran it at 120), 30 with the saver. */
-    val lyricsFps: Int = 60,
+    val lyricsFps: Int = 40,
     /** 0 = no preference: the LTPO screen already drops its rate when nothing moves. */
     val displayRefreshCap: Float = 0f,
     /** Ask for the screen's highest rate (120 Hz) while the app is on screen: the user's switch, off when the saver or the heat limits it. */
@@ -43,7 +43,7 @@ data class EnergyPolicy(
                 videoMaxHeight = if (limited) 480 else 1080,
                 allowBackgroundLookups = !saver,
                 progressFps = if (limited) 20 else 30,
-                lyricsFps = if (limited) 30 else 60,
+                lyricsFps = if (limited) 24 else 40,
                 displayRefreshCap = if (limited) 60f else 0f,
                 preferHighRefresh = smoothDisplay && !limited,
                 thermalLimited = thermalLimited,

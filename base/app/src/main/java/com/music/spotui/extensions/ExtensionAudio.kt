@@ -306,8 +306,17 @@ object ExtensionAudio {
         }
         val mine = java.util.concurrent.CompletableFuture<AudioStream?>()
         asking[key] = mine
+        val info = track(u)
         return try {
-            Extensions.audioBlocking(track(u), ahead)?.takeIf { com.music.spotui.data.preferences.LosslessWifiPref.allows(it) }
+            Extensions.audioBlocking(info, ahead)
+                ?.takeIf { com.music.spotui.data.preferences.LosslessWifiPref.allows(it) }
+                ?.takeIf { stream ->
+                    val check = com.music.spotui.di.PlaybackDurationGuard.check(info.durationMs, stream.durationMs ?: 0L)
+                    if (check.verdict == com.music.spotui.di.PlaybackDurationGuard.Verdict.LIKELY_PREVIEW) {
+                        AppLog.d("audio: rejected likely preview for $key (${stream.durationMs}ms vs ${info.durationMs}ms)")
+                        false
+                    } else true
+                }
                 ?.also { keep(key, it) }.also { mine.complete(it) }?.let(::nativeStream)
         } catch (t: Throwable) {
             mine.complete(null); throw t
@@ -365,6 +374,11 @@ object ExtensionAudio {
                 }
             } finally { picking.decrementAndGet() } ?: run {
                 AppLog.d("audio: no timely extension answer for ${picked.title}")
+                return false
+            }
+            val durCheck = com.music.spotui.di.PlaybackDurationGuard.check(picked.durationMs.toLong(), first.durationMs ?: 0L)
+            if (durCheck.verdict == com.music.spotui.di.PlaybackDurationGuard.Verdict.LIKELY_PREVIEW) {
+                AppLog.d("audio: rejected likely preview for ${picked.title} (${first.durationMs}ms vs ${picked.durationMs}ms)")
                 return false
             }
             if (cached == null) withContext(Dispatchers.Main) { if (isLatest()) keep(picked.spotifyTrackId, first) }

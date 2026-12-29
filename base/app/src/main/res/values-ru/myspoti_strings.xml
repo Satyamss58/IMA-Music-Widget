@@ -144,9 +144,7 @@
     <string name="color_purple">Фиолетовый</string>
     <string name="color_pink">Розовый</string>
     <string name="color_orange">Оранжевый</string>
-    <string name="about_detail">Версия, сообщество в Discord, исходный код</string>
-    <string name="about_discord">Discord</string>
-    <string name="about_discord_detail">Новости, помощь и идеи: присоединяйтесь к сообществу</string>
+    <string name="about_detail">Version and source code</string>
     <string name="about_github">Исходный код</string>
     <string name="about_github_detail">Релизы, задачи и код на GitHub</string>
     <string name="about_free">Бесплатно, с открытым кодом и без рекламы. Не связано со Spotify.</string>
@@ -868,11 +866,6 @@
     <string name="app_log_collecting">Сбор журнала…</string>
     <string name="app_log_copied">Журнал скопирован</string>
     <string name="app_log_failed">Не удалось прочитать журнал приложения</string>
-    <string name="community_discord_title">Сообщество IMA</string>
-    <string name="community_discord_message">У IMA появился Discord. Присоединяйтесь, чтобы не потерять проект и получать обновления, если репозиторий GitHub станет недоступен.</string>
-    <string name="community_discord_open">Открыть Discord</string>
-    <string name="community_discord_later">Позже</string>
-    <string name="community_discord_failed">Не удалось открыть Discord</string>
     <string name="lyrics_hide_translation">Скрыть перевод</string>
     <string name="lyrics_show_translate_button">Показывать кнопку перевода</string>
     <string name="lyrics_button_detail">На экране текста песни</string>

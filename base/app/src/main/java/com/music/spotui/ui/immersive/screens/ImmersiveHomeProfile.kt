@@ -43,7 +43,6 @@ import com.music.spotui.data.api.ProfileCache
 import com.music.spotui.di.Graph
 import com.music.spotui.di.SessionActions
 import com.music.spotui.ui.components.AboutSheet
-import com.music.spotui.ui.components.SupporterSheet
 import com.music.spotui.ui.components.UserBadgesRow
 import com.music.spotui.ui.immersive.Immersive
 import com.music.spotui.ui.immersive.components.ImmersiveCover
@@ -162,6 +161,9 @@ internal fun ImmersiveProfileSheet(onOpen: (route: String) -> Unit, onDismiss: (
             SheetRow(stringResource(R.string.recents_title), stringResource(R.string.recents_detail)) {
                 onOpen(Routes.Recent.route)
             }
+            SheetRow(stringResource(R.string.friends_title), null) {
+                onOpen(Routes.Friends.route)
+            }
             // Third-party extensions: installed, enabled, repositories.
             val extRegistry by com.music.spotui.extensions.Extensions.registry.collectAsState()
             val installed = extRegistry.extensions
@@ -180,13 +182,7 @@ internal fun ImmersiveProfileSheet(onOpen: (route: String) -> Unit, onDismiss: (
                 onDismiss()
                 AccountBrowser.open(Graph.app, AccountBrowser.ACCOUNT_URL)
             }
-            com.music.spotui.ui.components.CommunityMenuButton()
-            var perks by remember { mutableStateOf(false) }
-            if (perks) SupporterSheet(onDismiss = { perks = false })
-            SheetRow(stringResource(R.string.badge_sheet_title), stringResource(R.string.badge_row_detail)) {
-                perks = true
-            }
-            // About: version, Discord and source code.
+            // About: version and source code.
             var about by remember { mutableStateOf(false) }
             if (about) AboutSheet(onDismiss = { about = false })
             SheetRow(stringResource(R.string.creator_biography_section_title), stringResource(R.string.about_detail)) {

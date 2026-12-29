@@ -28,7 +28,7 @@ import androidx.compose.ui.zIndex
 import com.music.spotui.data.entity.SongsModel
 
 /**
- * Moving songs of a playlist by hand (asked on Discord, #83). Spotify takes a move as "these rows
+ * Moving songs of a playlist by hand (asked on community, #83). Spotify takes a move as "these rows
  * go just before that row" (the end when there is none), so a drop is said that way.
  */
 object PlaylistReorder {

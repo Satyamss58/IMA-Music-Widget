@@ -551,7 +551,13 @@ object NativeAudio : app.myspoti.spotify.AccountAudio, app.myspoti.spotify.sync.
         val ctx = ctxUri?.takeIf { (it.startsWith("spotify:playlist:") && !it.startsWith("spotify:playlist:37i9dQZF1E8")) || it.startsWith("spotify:album:") || it.startsWith("spotify:artist:") }
         suspend fun pick(target: String): Pair<String, String>? {
             val uri = kotlinx.coroutines.withTimeout(10_000L) { sp.extras.radio(target) }?.takeIf { it.startsWith("spotify:playlist:") } ?: return null
-            val first = kotlinx.coroutines.withTimeout(10_000L) { sp.playlists.tracks(uri, 0, 30).items }.firstOrNull { it.uri != seed && it.uri.startsWith("spotify:track:") } ?: return null
+            val items = kotlinx.coroutines.withTimeout(10_000L) { sp.playlists.tracks(uri, 0, 30).items }
+            val first = com.music.spotui.autoplay.AutoplayRadioRuntime.pickNext(
+                items = items,
+                seedUri = seed,
+                uriOf = { it.uri },
+                artistsOf = { it.artists.map { a -> a.name } },
+            ) ?: items.firstOrNull { it.uri != seed && it.uri.startsWith("spotify:track:") } ?: return null
             return uri to first.uri
         }
         return ctx?.let { runCatching { pick(it) }.getOrNull() } ?: pick(seed)
@@ -863,8 +869,8 @@ object NativeAudio : app.myspoti.spotify.AccountAudio, app.myspoti.spotify.sync.
                     if (!hasNet || !com.music.spotui.data.NetworkStatus.isOnline(Graph.app)) {
                         val droppedUri = snapshot?.takeIf { it.playing }?.uri ?: last?.uri
                         val droppedCtx = snapshot?.contextUri
-                        val droppedPos = snapshot?.positionMs ?: SongPlayer.getCurrentPosition()
                         if (!droppedUri.isNullOrBlank()) {
+                            val droppedPos = snapshot?.positionMs ?: kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main.immediate) { SongPlayer.getCurrentPosition() }
                             log("disconnected offline: pausing cleanly at ${droppedPos}ms until network returns")
                             SongPlayer.onOfflineAudioDropped(droppedUri, droppedCtx, droppedPos)
                         }

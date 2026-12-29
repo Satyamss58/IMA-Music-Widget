@@ -38,23 +38,23 @@ object Graph {
         com.music.spotui.data.offline.OfflineStore.init(application)
         com.music.spotui.data.offline.OfflineCollections.init(application)
         SongPlayer.startLibraryOutbox(application)
-        com.music.spotui.data.offline.OfflineCollections.refreshAll(application)
         com.music.spotui.data.local.LocalPlaylists.init(application)
         com.music.spotui.data.local.LibraryOrder.init(application)
         runCatching { com.music.spotui.data.DataSaverGlide.install(application) }
-        com.music.spotui.data.offline.OfflineDownloader.resumePending()
-        // Episodes have their own queue and their own file: resumed the same way.
-        com.music.spotui.data.offline.PodcastDownloader.resumePending()
         // Installed extensions: each enabled one loads in its own sandbox, off the main thread.
         com.music.spotui.extensions.Extensions.init(application)
         // Live Radio: its own setting and favorites file (see com.music.spotui.radio).
         com.music.spotui.radio.RadioFeaturePref.init(application)
         com.music.spotui.data.preferences.LocalFilesPref.init(application)
-        // A watch linked before reaches this phone over the Wi-Fi too, while the app runs.
-        com.music.spotui.wear.WatchLan.startIfLinked(application)
         com.music.spotui.radio.RadioFavoritesStore.init(application)
-        // SponsorBlock for podcasts: idle until turned on in the settings.
-        com.music.spotui.podcast.SponsorSkip.init()
+        // Background resumers and optional services start after initial UI launch settles.
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+            com.music.spotui.data.offline.OfflineCollections.refreshAll(application)
+            com.music.spotui.data.offline.OfflineDownloader.resumePending()
+            com.music.spotui.data.offline.PodcastDownloader.resumePending()
+            com.music.spotui.wear.WatchLan.startIfLinked(application)
+            com.music.spotui.podcast.SponsorSkip.init()
+        }, 1_500L)
     }
 
     val api: Api by lazy { Api(app) }

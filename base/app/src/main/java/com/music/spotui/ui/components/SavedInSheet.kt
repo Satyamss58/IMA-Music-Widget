@@ -94,7 +94,9 @@ fun SavedInSheet(
     val liked = com.music.spotui.di.rememberTrackSaved(song.spotifyTrackId)
     var playlists by remember { mutableStateOf<List<com.music.spotui.data.api.EditablePlaylist>?>(null) }
     // playlistId → does it contain this track (filled lazily per row).
-    val membership = remember { mutableStateMapOf<String, Boolean>() }
+    val membership = remember(song.spotifyTrackId) { mutableStateMapOf<String, Boolean>() }
+    val touched = remember(song.spotifyTrackId) { mutableSetOf<String>() }
+    val busy = remember(song.spotifyTrackId) { mutableSetOf<String>() }
     var creating by remember { mutableStateOf(false) }
     var newName by remember { mutableStateOf("") }
     // Folders opened so far (uri to name); the last one is shown.
@@ -106,15 +108,22 @@ fun SavedInSheet(
         // last list of the level at once, read again behind it.
         // Bounded: a slow page never leaves the sheet on "Loading playlists" (reported), the last list, or the quick one, is shown.
         playlists = com.music.spotui.data.api.EditablePlaylists.cachedLevel(folder?.first)
-        playlists = kotlinx.coroutines.withTimeoutOrNull(PICKER_LOAD_MS) { com.music.spotui.data.api.EditablePlaylists.level(folder?.first) } ?: playlists ?: com.music.spotui.data.api.EditablePlaylists.load()
+        val loaded = kotlinx.coroutines.withTimeoutOrNull(PICKER_LOAD_MS) { com.music.spotui.data.api.EditablePlaylists.level(folder?.first) } ?: playlists ?: com.music.spotui.data.api.EditablePlaylists.load()
+        playlists = com.music.spotui.data.api.EditablePlaylists.withRecent(folder?.first, loaded)
     }
     androidx.activity.compose.BackHandler(enabled = folders.isNotEmpty()) { folders.removeAt(folders.lastIndex) }
 
     fun createNow() {
         val name = newName.trim().ifBlank { context.getString(R.string.my_playlist) }
+        val app = context.applicationContext
         creating = false
         newName = ""
-        SpotifySync.createPlaylistWithTrack(context, name, song.spotifyTrackId, folderUri = folder?.first)
+        SpotifySync.createPlaylistWithTrack(context, name, song.spotifyTrackId, folderUri = folder?.first) { ok ->
+            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                val msg = if (ok) app.getString(R.string.local_added_to, name) else app.getString(R.string.playlist_change_refused)
+                android.widget.Toast.makeText(app, msg, android.widget.Toast.LENGTH_SHORT).show()
+            }
+        }
         onDismiss()
     }
 
@@ -140,14 +149,14 @@ fun SavedInSheet(
                         fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 Text(
-                    stringResource(R.string.add_to_playlist_new_playlist_button_text),
-                    color = SpotifyGreen,
+                    stringResource(if (creating) R.string.add_to_playlist_button_cancel else R.string.add_to_playlist_new_playlist_button_text),
+                    color = if (creating) Color.Gray else SpotifyGreen,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
-                    ) { creating = true },
+                    ) { if (creating) { creating = false; newName = "" } else creating = true },
                 )
             }
 
@@ -173,28 +182,6 @@ fun SavedInSheet(
                         .padding(20.dp, 0.dp, 20.dp, 8.dp)
                         .clip(RoundedCornerShape(8.dp)),
                 )
-                Row(modifier = Modifier.padding(20.dp, 0.dp, 20.dp, 8.dp)) {
-                    Text(
-                        stringResource(R.string.create_playlist_create_button),
-                        color = SpotifyGreen,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                        ) { createNow() },
-                    )
-                    Spacer(Modifier.width(24.dp))
-                    Text(
-                        stringResource(R.string.add_to_playlist_button_cancel),
-                        color = Color.Gray,
-                        fontSize = 14.sp,
-                        modifier = Modifier.clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                        ) { creating = false; newName = "" },
-                    )
-                }
             }
 
             // ── Liked Songs ──
@@ -216,6 +203,7 @@ fun SavedInSheet(
                     }
                 },
             ) {
+                if (creating) { creating = false; newName = "" }
                 com.music.spotui.di.SongPlayer.setTrackSaved(song.spotifyTrackId, !liked)
                 onLikedChanged(!liked)
             }
@@ -225,9 +213,11 @@ fun SavedInSheet(
                 // Said, rather than Liked Songs alone looking like all there is (reported in the Immersive look).
                 emptyList<com.music.spotui.data.api.EditablePlaylist>() -> if (folder == null) Text(stringResource(R.string.add_to_playlist_empty),
                     color = Color.Gray, fontSize = 14.sp, modifier = Modifier.padding(20.dp, 12.dp))
-                else -> LazyColumn(modifier = Modifier.heightIn(max = 420.dp)) {
-                    items(list.size) { i ->
-                        val pl = list[i]
+                else -> {
+                    val uniqueList = remember(list) { list.distinctBy { it.folderUri ?: it.id } }
+                    LazyColumn(modifier = Modifier.heightIn(max = 420.dp)) {
+                    items(uniqueList.size, key = { i -> uniqueList[i].folderUri ?: uniqueList[i].id.ifBlank { "row-$i" } }) { i ->
+                        val pl = uniqueList[i]
                         if (pl.isFolder) {
                             FolderRow(pl.name, pluralStringResource(R.plurals.add_to_playlist_folder_subtitle_playlists_count, pl.trackCount, pl.trackCount.toString())) {
                                 folders.add(pl.folderUri!! to pl.name)
@@ -236,10 +226,11 @@ fun SavedInSheet(
                         }
                         // Resolve membership lazily (cached per session in SpotifySync).
                         LaunchedEffect(pl.id, song.spotifyTrackId) {
-                            if (membership[pl.id] == null && song.spotifyTrackId.isNotBlank()) {
-                                membership[pl.id] = withContext(Dispatchers.IO) {
+                            if (membership[pl.id] == null && pl.id !in touched && song.spotifyTrackId.isNotBlank()) {
+                                val has = withContext(Dispatchers.IO) {
                                     SpotifySync.playlistTrackIds(context, pl.id).contains(song.spotifyTrackId)
                                 }
+                                if (pl.id !in touched) membership[pl.id] = has
                             }
                         }
                         val saved = membership[pl.id] == true
@@ -260,34 +251,40 @@ fun SavedInSheet(
                                 )
                             },
                         ) {
-                            if (song.spotifyTrackId.isBlank()) return@SavedInRow
-                            membership[pl.id] = !saved
-                            // Refused by Spotify: back to the real state, and say so.
-                            // Done or refused: say it, so nobody has to open the playlist to check.
+                            if (creating) { creating = false; newName = "" }
+                            if (song.spotifyTrackId.isBlank() || pl.id in busy) return@SavedInRow
+                            touched.add(pl.id)
+                            busy.add(pl.id)
+                            val wasSaved = membership[pl.id] == true
+                            membership[pl.id] = !wasSaved
+                            val app = context.applicationContext
                             val done: (Boolean) -> Unit = { ok ->
                                 android.os.Handler(android.os.Looper.getMainLooper()).post {
-                                    if (!ok) membership[pl.id] = saved
+                                    busy.remove(pl.id)
+                                    if (!ok) membership[pl.id] = wasSaved
                                     val text = when {
-                                        !ok -> context.getString(R.string.playlist_change_refused)
-                                        saved -> context.getString(R.string.removed_from, pl.name)
-                                        else -> context.getString(R.string.local_added_to, pl.name)
+                                        !ok -> app.getString(R.string.playlist_change_refused)
+                                        wasSaved -> app.getString(R.string.removed_from, pl.name)
+                                        else -> app.getString(R.string.local_added_to, pl.name)
                                     }
-                                    android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_SHORT).show()
+                                    android.widget.Toast.makeText(app, text, android.widget.Toast.LENGTH_SHORT).show()
                                 }
                             }
-                            if (saved) SpotifySync.removeTrackFromPlaylist(context, pl.id, song.spotifyTrackId, done)
+                            if (wasSaved) SpotifySync.removeTrackFromPlaylist(context, pl.id, song.spotifyTrackId, done)
                             else SpotifySync.addTrackToPlaylist(context, pl.id, song.spotifyTrackId, done)
                         }
                     }
+                    }
                 }
             }
-            // Spotify's own "Done": closes the sheet once the changes are made.
-            Box(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 8.dp), contentAlignment = Alignment.Center) {
+            // Primary action pill: "Create" when creating a new playlist, "Done" otherwise.
+            Box(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 8.dp), contentAlignment = Alignment.Center) {
                 Text(
-                    stringResource(R.string.done),
-                    color = Color.Black, fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                    stringResource(if (creating) R.string.create_playlist_create_button else R.string.done),
+                    color = Color.Black, fontSize = 14.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.clip(RoundedCornerShape(50)).background(SpotifyGreen)
-                        .clickable(onClick = onDismiss).padding(horizontal = 36.dp, vertical = 12.dp),
+                        .clickable(onClick = { if (creating) createNow() else onDismiss() })
+                        .padding(horizontal = 26.dp, vertical = 9.dp),
                 )
             }
         }

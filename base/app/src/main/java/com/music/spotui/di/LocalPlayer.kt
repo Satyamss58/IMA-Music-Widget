@@ -275,6 +275,11 @@ object LocalPlayer {
             // Casting: this player keeps the queue only, stopped; the song plays on the device.
             if (CastPlayback.active && state != Player.STATE_IDLE) { p.stop(); return }
             if (state == Player.STATE_READY) checkLength(p)
+            if (state == Player.STATE_BUFFERING && p.playWhenReady && p.currentPosition <= 500L) {
+                armZeroStallWatch(p)
+            } else {
+                handler.removeCallbacks(zeroStallWatch)
+            }
             // A station's server that closes the stream: a drop like any other, never "the end".
             val station = current()?.takeIf { it.isRadio }
             if (state == Player.STATE_ENDED && station != null) { reconnectRadio(p, station); return }
@@ -304,7 +309,7 @@ object LocalPlayer {
         override fun onTimelineChanged(timeline: androidx.media3.common.Timeline, reason: Int) = applyRepeat(p)
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             log("isPlaying $isPlaying at ${p.currentPosition} ms, vol=${p.volume}, sid=${p.audioSessionId}")
-            if (isPlaying) errors.played()
+            if (isPlaying) { errors.played(); handler.removeCallbacks(zeroStallWatch); zeroStallRetries = 0 }
             if (isPlaying) tick.run()
             // A station that plays on for a while has its reconnect tries back (see reconnectRadio).
             handler.removeCallbacks(radioSteady)
@@ -356,13 +361,38 @@ object LocalPlayer {
             // No extension had it (the data source already asked twice): Spotify, no new ask.
             val again = errors.alreadyRetried(item.toString())
             if (!noAudio && !again) {
-                log("${t.title}: the stream failed, the extensions are asked again once")
-                val at = p.currentPosition
-                prefetch.launch {
-                    runCatching { com.music.spotui.extensions.ExtensionAudio.resolve(item, again = true) }
-                    handler.post { if (exo === p && p.currentMediaItem?.localConfiguration?.uri == item) { p.prepare(); p.seekTo(at) } }
+                val httpCode = generateSequence<Throwable>(error) { it.cause }.take(8)
+                    .filterIsInstance<androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException>()
+                    .firstOrNull()?.responseCode
+                val isNetwork = error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED ||
+                    error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT ||
+                    error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_IO_UNSPECIFIED ||
+                    error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_TIMEOUT
+                val isDecoder = error.errorCode in 3000..4999
+                val decision = PlaybackRecoveryPolicy.decide(
+                    httpStatusCode = httpCode,
+                    isNetworkError = isNetwork,
+                    isDecoderError = isDecoder,
+                    attempt = 0,
+                    maxAttempts = 2,
+                )
+                val shouldRetry = decision.action == PlaybackRecoveryPolicy.Action.RE_RESOLVE_STREAM ||
+                    decision.action == PlaybackRecoveryPolicy.Action.RETRY_SAME_URL ||
+                    decision.action == PlaybackRecoveryPolicy.Action.BACKOFF_AND_RETRY ||
+                    (decision.action == PlaybackRecoveryPolicy.Action.STOP_AND_REPORT && httpCode == null)
+                if (shouldRetry) {
+                    val reResolve = decision.action == PlaybackRecoveryPolicy.Action.RE_RESOLVE_STREAM ||
+                        decision.action == PlaybackRecoveryPolicy.Action.STOP_AND_REPORT
+                    log("${t.title}: recovery=${decision.action} delay=${decision.delayMs}ms http=$httpCode")
+                    val at = p.currentPosition
+                    prefetch.launch {
+                        if (decision.delayMs > 0L) kotlinx.coroutines.delay(decision.delayMs)
+                        if (reResolve) runCatching { com.music.spotui.extensions.ExtensionAudio.resolve(item, again = true) }
+                        handler.post { if (exo === p && p.currentMediaItem?.localConfiguration?.uri == item) { p.prepare(); p.seekTo(at) } }
+                    }
+                    return
                 }
-                return
+                log("${t.title}: recovery=${decision.action} http=$httpCode -> immediate fallback")
             }
             if (SongPlayer.playUnavailableOnSpotify(t, p.currentPosition)) return
             when (errors.failed(item.toString(), p.hasNextMediaItem())) {
@@ -1777,8 +1807,8 @@ object LocalPlayer {
         endFade()
         cancelOnce("next")
         exo?.let {
-            if (it.hasNextMediaItem()) { lastRestartAtMs = 0L; com.music.spotui.extensions.Extensions.skipAsked("forward"); it.seekToNextMediaItem() }
-            else if (repeat == LocalRepeat.ALL) { lastRestartAtMs = 0L; com.music.spotui.extensions.Extensions.skipAsked("forward"); it.seekTo(0, 0L) }
+            if (it.hasNextMediaItem()) { lastRestartAtMs = 0L; com.music.spotui.extensions.Extensions.skipAsked("forward"); it.seekToNextMediaItem(); it.play() }
+            else if (repeat == LocalRepeat.ALL) { lastRestartAtMs = 0L; com.music.spotui.extensions.Extensions.skipAsked("forward"); it.seekTo(0, 0L); it.play() }
             else if (atEnd(it)) { lastRestartAtMs = 0L; com.music.spotui.extensions.Extensions.skipAsked("forward") }
         }
     }
@@ -2042,9 +2072,18 @@ object LocalPlayer {
         if (!radioAllowed(id)) { forgetRadio(); return }
         if (id == radioOf) return
         forgetRadio(); radioOf = id
+        val ctxUri = listUri
+        val seeds = tracks.map(::spotifyId).filter { it.isNotBlank() }.distinct().takeLast(3).let { if (id in it) it else (it + id).takeLast(3) }
         radio = prefetch.launch {
             val songs = kotlinx.coroutines.withTimeoutOrNull(10_000L) {
-                runCatching { Graph.api.getRecommendations(listOf(id)) }.getOrNull()
+                val fromPlaylist = if (ctxUri.startsWith("spotify:playlist:")) {
+                    runCatching {
+                        app.myspoti.host.android.MyspotiRuntime.api.playlists.recommended(ctxUri, limit = 25)
+                            .map(Graph.api::songOf)
+                    }.getOrDefault(emptyList())
+                } else emptyList()
+                val fromRadio = runCatching { Graph.api.getRecommendations(seeds) }.getOrDefault(emptyList())
+                (fromPlaylist + fromRadio).distinctBy { it.spotifyTrackId }
             }.orEmpty()
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { radioCame(p, id, songs) }
         }
@@ -2057,13 +2096,14 @@ object LocalPlayer {
         if (!active.value || radioOf != id) return
         // Repeat all tapped meanwhile: the queue plays again from its first song instead.
         if (p !== exo || !radioAllowed(id) || spotifyId(current()) != id || p.hasNextMediaItem()) { forgetRadio(); return }
-        val more = com.music.spotui.extensions.AudioRoute.continuation(songs, tracks.map(::spotifyId))
+        val rawMore = com.music.spotui.extensions.AudioRoute.continuation(songs, tracks.map(::spotifyId))
+        val more = com.music.spotui.autoplay.AutoplayRadioRuntime.rankSongs(rawMore, seedUri = "spotify:track:$id")
         if (more.isEmpty()) {
             radioEmpty = true
             if (moveOnWhenReady) spotifyContinues()
             return
         }
-        val added = more.map(com.music.spotui.extensions.ExtensionAudio::localTrack).let { if (shuffled) it.shuffled() else it }
+        val added = more.map(com.music.spotui.extensions.ExtensionAudio::localTrack)
         val from = tracks.size
         // Named after the song it goes on from, as Spotify's song radio is.
         radioName = Graph.app.getString(app.myspoti.engine.R.string.song_radio_name, tracks.lastOrNull { spotifyId(it) == id }?.title ?: current()?.title.orEmpty())
@@ -2283,7 +2323,13 @@ object LocalPlayer {
     /** For the diagnostic (`status`): whether it is to play, and its state (idle, buffering, ready, ended). */
     fun playWhenReady() = if (CastPlayback.active) CastPlayback.playWhenReady() else exo?.playWhenReady == true
     fun playbackState(): String = if (CastPlayback.active) CastPlayback.state() else exo?.let { stateName(it.playbackState) } ?: "none"
-    fun position() = if (CastPlayback.active) CastPlayback.position() else exo?.currentPosition ?: 0L
+    @Volatile private var lastKnownPositionMs: Long = 0L
+    fun position(): Long {
+        if (CastPlayback.active) return CastPlayback.position()
+        val p = exo ?: return 0L
+        if (android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) return lastKnownPositionMs
+        return p.currentPosition.also { lastKnownPositionMs = it }
+    }
     fun duration() = exo?.duration?.takeIf { it > 0 } ?: current()?.durationMs ?: 0L
     /** The format the decoder reports for the song playing (its input; Android may resample), or null. */
     fun audioFormat(): androidx.media3.common.Format? = if (CastPlayback.active) null else exo?.audioFormat
@@ -2353,6 +2399,30 @@ object LocalPlayer {
     }
 
     private const val LENGTH_GAP_MS = 2_000L
+    private const val ZERO_STALL_MS = 9_000L
+    private var zeroStallRetries = 0
+    private val zeroStallWatch = Runnable {
+        val p = exo ?: return@Runnable
+        if (!p.playWhenReady || p.playbackState != Player.STATE_BUFFERING || p.currentPosition > 500L) return@Runnable
+        val item = p.currentMediaItem?.localConfiguration?.uri ?: return@Runnable
+        if (item.scheme != com.music.spotui.extensions.ExtensionAudio.SCHEME || zeroStallRetries >= 1) return@Runnable
+        zeroStallRetries++
+        log("0:00 stall watchdog: re-resolving stream for ${current()?.title ?: item.lastPathSegment}")
+        prefetch.launch {
+            runCatching { com.music.spotui.extensions.ExtensionAudio.resolve(item, again = true) }
+            handler.post {
+                if (exo === p && p.currentMediaItem?.localConfiguration?.uri == item && p.playbackState == Player.STATE_BUFFERING) {
+                    p.seekTo(0L); p.prepare(); p.play()
+                }
+            }
+        }
+    }
+    private fun armZeroStallWatch(p: ExoPlayer) {
+        handler.removeCallbacks(zeroStallWatch)
+        if (p.currentMediaItem?.localConfiguration?.uri?.scheme == com.music.spotui.extensions.ExtensionAudio.SCHEME) {
+            handler.postDelayed(zeroStallWatch, ZERO_STALL_MS)
+        }
+    }
 
     private fun log(line: String) { AppLog.d("local: $line") }
 

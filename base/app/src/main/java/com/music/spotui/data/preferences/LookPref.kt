@@ -14,7 +14,7 @@ enum class Look {
     CLASSIC, IMMERSIVE;
 
     companion object {
-        fun of(name: String?): Look = entries.firstOrNull { it.name == name } ?: CLASSIC
+        fun of(name: String?, fallback: Look = CLASSIC): Look = entries.firstOrNull { it.name == name } ?: fallback
     }
 }
 
@@ -25,7 +25,13 @@ object LookPref {
     private const val KEY_OFFERED = "look_offered"
 
     /** The chosen look, as Compose state: everything reading it redraws when it changes. */
-    var look by mutableStateOf(Look.of(prefs(com.music.spotui.di.Graph.app).getString(KEY, null)))
+    fun isMorphed(c: Context): Boolean = runCatching {
+        c.applicationInfo.loadLabel(c.packageManager).toString().trim().equals("Spotify", ignoreCase = true)
+    }.getOrDefault(false)
+
+    fun defaultLook(c: Context): Look = if (isMorphed(c)) Look.CLASSIC else Look.IMMERSIVE
+
+    var look by mutableStateOf(Look.of(prefs(com.music.spotui.di.Graph.app).getString(KEY, null), defaultLook(com.music.spotui.di.Graph.app)))
         private set
 
     fun set(c: Context, value: Look) {
@@ -36,7 +42,8 @@ object LookPref {
     /** The look step of the onboarding was seen (new installs and updates alike). */
     fun isChosen(c: Context): Boolean = prefs(c).getBoolean(KEY_CHOSEN, false)
     fun setChosen(c: Context) {
-        prefs(c).edit().putBoolean(KEY_CHOSEN, true).putBoolean(KEY_OFFERED, true).apply()
+        val p = prefs(c)
+        p.edit().putString(KEY, p.getString(KEY, null) ?: look.name).putBoolean(KEY_CHOSEN, true).putBoolean(KEY_OFFERED, true).apply()
         offered = true
     }
 

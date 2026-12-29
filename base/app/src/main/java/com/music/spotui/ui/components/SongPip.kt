@@ -43,14 +43,14 @@ import com.music.spotui.di.SongPlayer
 
 /**
  * The song in a picture-in-picture window ([com.music.spotui.data.preferences.SongPipPref], off by
- * default): asked for on Discord by people whose phone kills apps in the background, with the
+ * default): asked for on community by people whose phone kills apps in the background, with the
  * lyrics and the playback buttons (the window's own actions: previous, play/pause, next).
  */
 object SongPip {
     private const val ACTION = "app.myspoti.PIP_CONTROL"
     private const val EXTRA = "what"
 
-    /** A card a little taller than wide, like the one shared on Discord. */
+    /** A card a little taller than wide, like the one shared on community. */
     private val RATIO = Rational(2, 3)
 
     fun wanted(): Boolean =

@@ -76,7 +76,7 @@ class EnergyPolicyTest {
         val p = EnergyPolicy.resolve(false, false, thermalLimited = true)
         assertTrue(p.thermalLimited); assertFalse(p.saverEnabled); assertTrue(p.lowPower)
         assertEquals(60f, p.displayRefreshCap, 0f); assertFalse(p.preferHighRefresh)
-        assertEquals(480, p.videoMaxHeight); assertEquals(20, p.progressFps); assertEquals(30, p.lyricsFps)
+        assertEquals(480, p.videoMaxHeight); assertEquals(20, p.progressFps); assertEquals(24, p.lyricsFps)
         assertFalse(p.allowCanvas); assertTrue(p.allowBackgroundLookups)
     }
     @Test fun theHeatGuardIsOnlyWhenTheUserLeavesItOn() {

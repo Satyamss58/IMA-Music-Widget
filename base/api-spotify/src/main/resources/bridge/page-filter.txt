@@ -25,6 +25,9 @@
 # The ad audio files.
 adstudio-assets.scdn.co     # uAssets filters-2020.txt; Myspoti
 scdn.co/mp3-ad/             # uAssets filters-2020.txt
+aet.spotify.com             # Revera ad event telemetry
+spclient.wg.spotify.com/leavebehinds/ # Revera ad leave-behinds
+spclient.wg.spotify.com/sponsoredplaylist/ # Revera sponsored playlists
 # Third-party ad servers and their media.
 2mdn.net                    # uAssets filters-2020.txt (its media), EasyList adservers (the rest); replaces s0.2mdn.net
 adxcel.com                  # uAssets filters-2020.txt

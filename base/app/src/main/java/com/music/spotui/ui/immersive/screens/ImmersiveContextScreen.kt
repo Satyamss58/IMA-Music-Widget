@@ -357,6 +357,7 @@ private fun ImmersiveContextContent(navController: NavController, vm: ContextVie
         onDismiss = { playlistMenu = false },
         onChanged = { vm.reload() },
         onEdited = { name, description -> vm.showDetails(name, description) },
+        onCoverEdited = { coverUri -> vm.showDetails(p.name, p.description, coverUri) },
         onDeleted = { navController.navigateUp() },
         onProfile = { navController.navigate(profileRoute(it, p.ownerName)) },
     )

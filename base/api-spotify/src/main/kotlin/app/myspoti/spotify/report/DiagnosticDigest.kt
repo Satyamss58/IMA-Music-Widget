@@ -1,7 +1,7 @@
 package app.myspoti.spotify.report
 
 /**
- * The log a tester sends, made readable and small (a paste on Discord): what the 402 and ad
+ * The log a tester sends, made readable and small (a paste on community): what the 402 and ad
  * investigations had to dig out of 1 500 lines of polling and font warnings comes first, the
  * rest is cut down.
  *
