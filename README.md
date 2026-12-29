@@ -3,7 +3,7 @@
 > Formerly **Revera AA**
 
 <p align="center">
-  <a href="https://github.com/hunter-pkg/Revera-AA/releases/download/v1.3.0/IMA-1.3.0-ARMv8.apk"><img src="https://img.shields.io/badge/DOWNLOAD-LATEST_APK-D81B60?style=for-the-badge&logo=android&logoColor=white&labelColor=181A20" alt="Download Latest APK" width="285"></a>
+  <a href="https://github.com/hunter-pkg/Revera-AA/releases/download/v1.3.1/IMA-1.3.1-ARMv8.apk"><img src="https://img.shields.io/badge/DOWNLOAD-LATEST_APK-D81B60?style=for-the-badge&logo=android&logoColor=white&labelColor=181A20" alt="Download Latest APK" width="285"></a>
   <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fadd%2Fhttps%3A%2F%2Fgithub.com%2Fhunter-pkg%2FRevera-AA"><img src="https://img.shields.io/badge/GET_IT_ON-Obtainium-8B5CF6?style=for-the-badge&logo=android&logoColor=white" alt="Get it on Obtainium"></a>
   <a href="https://hunter-pkg.github.io/IMA/"><img src="https://img.shields.io/badge/OFFICIAL_WEBSITE-400%2B_Cars_%26_Guide-0EA5E9?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Official Website"></a>
 </p>
@@ -52,7 +52,7 @@ Visit **[hunter-pkg.github.io/IMA](https://hunter-pkg.github.io/IMA/)** for dash
 
 ## Install in 1 Minute
 
-1. Tap **Download Latest APK** above (or grab [ARMv7](https://github.com/hunter-pkg/Revera-AA/releases/download/v1.3.0/IMA-1.3.0-ARMv7.apk), [Universal](https://github.com/hunter-pkg/Revera-AA/releases/download/v1.3.0/IMA-1.3.0-universal.apk), or [Android TV](https://github.com/hunter-pkg/Revera-AA/releases/download/v1.3.0/IMA-1.3.0-TV.apk)).
+1. Tap **Download Latest APK** above (or grab [ARMv7](https://github.com/hunter-pkg/Revera-AA/releases/download/v1.3.1/IMA-1.3.1-ARMv7.apk), [Universal](https://github.com/hunter-pkg/Revera-AA/releases/download/v1.3.1/IMA-1.3.1-universal.apk), or [Android TV](https://github.com/hunter-pkg/Revera-AA/releases/download/v1.3.1/IMA-1.3.1-TV.apk)).
 2. Install the APK, sign in to Spotify or YouTube Music, and set Battery usage to **Unrestricted**.
 3. If IMA does not appear on your car screen, open phone **Settings > Android Auto**, tap **Version** 10 times, open **3 dot menu > Developer settings**, enable **Unknown sources**, and reconnect.
 
@@ -70,7 +70,7 @@ Search 400+ supported cars and stereos on **[hunter-pkg.github.io/IMA/#cars](htt
 
 Licensed under **[GPL 3.0](LICENSE)**. Originally derived from [Myspoti](https://github.com/kota-zo/myspoti), [Orpheon](https://github.com/kota-zo/Orpheon), and [Revera](https://github.com/caruno-git/Revera), with UI and equalizer components from [BitChord](https://github.com/kushagrasinghx/BitChord). Full notices in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Not affiliated with Spotify AB or Google LLC.
 
-<sub>Package: <code>app.revera.aa</code> | Version: <code>1.3.0</code> | <code>arm64-v8a</code> (<code>IMA-1.3.0-ARMv8.apk</code>) | <code>app.revera.aa 1.3.0 arm64</code></sub>
+<sub>Package: <code>app.revera.aa</code> | Version: <code>1.3.1</code> | <code>arm64-v8a</code> (<code>IMA-1.3.1-ARMv8.apk</code>) | <code>app.revera.aa 1.3.1 arm64</code></sub>
 
 ### Gemini Voice Setup
 *Currently works on Android Auto only (not on Android phones yet).*
