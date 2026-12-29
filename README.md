@@ -88,4 +88,4 @@ Search 400+ supported cars and stereos on **[hunter-pkg.github.io/IMA/#cars](htt
 
 Licensed under **[GPL 3.0](LICENSE)**. Full upstream credits and third party license notices are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Not affiliated with Spotify AB or Google LLC.
 
-<sub>Package: <code>app.revera.aa</code> | Version: <code>1.3.2</code> | <code>arm64-v8a</code> (<code>IMA-1.3.2-ARMv8.apk</code>) | <code>armeabi-v7a</code> (<code>IMA-1.3.2-ARMv7.apk</code>) | <code>app.revera.aa 1.3.2 arm64-v8a</code> | <code>app.revera.aa 1.3.1 armeabi-v7a</code></sub>
+<sub>Package: <code>app.revera.aa</code> | Version: <code>1.3.2</code> | <code>arm64-v8a</code> (<code>IMA-1.3.2-ARMv8.apk</code>) | <code>armeabi-v7a</code> (<code>IMA-1.3.2-ARMv7.apk</code>) | <code>app.revera.aa 1.3.2 arm64-v8a</code> | <code>app.revera.aa 1.3.2 armeabi-v7a</code></sub>

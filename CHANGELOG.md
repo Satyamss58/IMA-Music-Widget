@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.2
+
+* Fixed the Previous button failing to switch back to the previous track when a song falls back to Spotify playback.
+
 ## 1.3.1
 
 - New modern UI and redesigned settings
