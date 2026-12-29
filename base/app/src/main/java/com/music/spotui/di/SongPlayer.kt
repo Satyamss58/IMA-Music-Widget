@@ -2414,7 +2414,7 @@ object SongPlayer {
     private fun stepWhileRoutingOrCold(forward: Boolean, restartAllowed: Boolean = true): Boolean {
         val wasRouting = routing
         val coldLocal = !LocalPlayer.active.value && !wasRouting && _activeDevice.value == null &&
-            (restoredLocal || (!playing && !stateSeen && com.music.spotui.extensions.Extensions.hasAudioSource()))
+            (restoredLocal || (!playing && !isEpisode && !NativeAudio.holdsPlayback && com.music.spotui.extensions.Extensions.hasAudioSource()))
         if (!wasRouting && !coldLocal) return false
         val curId = (if (wasRouting) routingState.value else null) ?: trackIdOf(_nowPlaying.value.uri)
         val list = routingSongs?.takeIf { wasRouting && it.isNotEmpty() }
