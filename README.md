@@ -1,29 +1,36 @@
-# IMA
-
-> Formerly **Revera AA**
+<p align="center">
+  <img src="docs/brand/ima-hero-banner.svg" alt="IMA Music" width="100%">
+</p>
 
 <p align="center">
-  <a href="https://github.com/hunter-pkg/Revera-AA/releases/download/v1.3.1/IMA-1.3.1-ARMv8.apk"><img src="https://img.shields.io/badge/DOWNLOAD-LATEST_APK-D81B60?style=for-the-badge&logo=android&logoColor=white&labelColor=181A20" alt="Download Latest APK" width="285"></a>
-  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fadd%2Fhttps%3A%2F%2Fgithub.com%2Fhunter-pkg%2FRevera-AA"><img src="https://img.shields.io/badge/GET_IT_ON-Obtainium-8B5CF6?style=for-the-badge&logo=android&logoColor=white" alt="Get it on Obtainium"></a>
-  <a href="https://hunter-pkg.github.io/IMA/"><img src="https://img.shields.io/badge/OFFICIAL_WEBSITE-400%2B_Cars_%26_Guide-0EA5E9?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Official Website"></a>
+  <a href="https://github.com/hunter-pkg/Revera-AA/releases/download/v1.3.1/IMA-1.3.1-ARMv8.apk"><img src="https://img.shields.io/badge/DOWNLOAD-LATEST_APK-D81B60?style=for-the-badge&logo=android&logoColor=white&labelColor=181A20" alt="Download Latest APK" height="34"></a>
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fadd%2Fhttps%3A%2F%2Fgithub.com%2Fhunter-pkg%2FRevera-AA"><img src="https://img.shields.io/badge/GET_IT_ON-Obtainium-8B5CF6?style=for-the-badge&logo=android&logoColor=white" alt="Get it on Obtainium" height="34"></a>
+  <a href="https://hunter-pkg.github.io/IMA/"><img src="https://img.shields.io/badge/OFFICIAL_WEBSITE-400%2B_Cars_%26_Guide-0EA5E9?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Official Website" height="34"></a>
 </p>
 
 <p align="center">
   <a href="https://github.com/hunter-pkg/Revera-AA/releases/latest"><img src="https://badgen.net/github/release/hunter-pkg/Revera-AA?label=Latest%20Version&color=FF3B6B" alt="Latest Version"></a>
   <a href="https://github.com/hunter-pkg/Revera-AA/releases"><img src="https://badgen.net/github/assets-dl/hunter-pkg/Revera-AA?label=Total%20Downloads&color=0969DA" alt="Total Downloads"></a>
-  <a><img src="https://badgen.net/badge/Ads/100%25%20Ad%20Free/FF3B6B" alt="100% Ad Free"></a>
+  <img src="https://badgen.net/badge/Ads/100%25%20Ad%20Free/FF3B6B" alt="100% Ad Free">
   <a href="LICENSE"><img src="https://badgen.net/badge/License/GPL%203.0/2EA043" alt="GPL 3.0 License"></a>
 </p>
 
-**Ad free Spotify and YouTube Music built for Android Auto and engineered to run smoothly on standard Android phones.**
+<p align="center">
+  <a href="#preview">Preview</a> &nbsp;&#8226;&nbsp;
+  <a href="#highlights">Highlights</a> &nbsp;&#8226;&nbsp;
+  <a href="#install">Install</a> &nbsp;&#8226;&nbsp;
+  <a href="#morphe-patch">Morphe Patch</a> &nbsp;&#8226;&nbsp;
+  <a href="#gemini-voice">Gemini Voice</a> &nbsp;&#8226;&nbsp;
+  <a href="https://hunter-pkg.github.io/IMA/#cars">400+ Cars</a>
+</p>
 
-**IMA** is an independent open source fork of Revera focused on real world driving stability, full **Gemini and Google Assistant voice control**, live Android Auto queue sync, and extensive bug fixes over the official Revera app. Works with a free Spotify account or YouTube Music with zero audio ads, zero banners, and zero popups.
+**IMA Music** is an open source, ad free Spotify and YouTube Music player built for **Android Auto** and everyday **Android phones**, with **Gemini and Google Assistant voice control**, live car queue sync, modern Liquid Glass visuals, and instant skips.
 
-Visit **[hunter-pkg.github.io/IMA](https://hunter-pkg.github.io/IMA/)** for dashboard screenshots and a searchable database of 400+ supported cars, motorcycles, and aftermarket stereos.
+Visit **[hunter-pkg.github.io/IMA](https://hunter-pkg.github.io/IMA/)** for dashboard previews and a searchable database of 400+ supported cars, motorcycles, and aftermarket stereos.
 
-## Android Auto & Phone Preview
+## Preview
 
-<p align="center"><img src="docs/screenshots/aa_now_playing.jpg" alt="IMA Android Auto Now Playing" width="100%"></p>
+<p align="center"><img src="docs/screenshots/aa_now_playing.jpg" alt="IMA Music Android Auto Now Playing" width="100%"></p>
 
 | Android Auto Home Screen | Car Library & Navigation Tabs |
 | :---: | :---: |
@@ -31,48 +38,39 @@ Visit **[hunter-pkg.github.io/IMA](https://hunter-pkg.github.io/IMA/)** for dash
 
 <p align="center"><img src="docs/screenshots/banner.jpg" alt="Phone Immersive and Classic Player" width="100%"></p>
 
-## How IMA Compares
+## Highlights
 
-| Feature | IMA | Revera | Spotify Free |
-| :--- | :---: | :---: | :---: |
-| **Ad Free & No Popups** | **Yes** | Partial | No |
-| **Gemini & Voice Control** | **Full** | Basic | Yes |
-| **Car Bar (Like, Radio, Repeat)** | **Full** | Basic | Limited |
-| **Live Car Queue (Even Locked)** | **Full** | Basic | Limited |
-| **Instant First Tap Skips** | **Yes** | Delayed | Yes |
-| **Autoplay on Car Connect** | **Yes** | No | No |
-| **Tunnel & Signal Recovery** | **Auto** | Basic | Basic |
-| **Install Alongside Spotify** | **Yes** | Yes | No |
+| Feature | IMA Music | Spotify Free |
+| :--- | :---: | :---: |
+| **Ad Free & No Popups** | **Yes** | No |
+| **Gemini & Voice Control** | **Full** | Yes |
+| **Car Bar (Like, Radio, Repeat)** | **Full** | Limited |
+| **Live Car Queue (Even Locked)** | **Full** | Limited |
+| **Instant First Tap Skips** | **Yes** | Yes |
+| **Autoplay on Car Connect** | **Yes** | No |
+| **Tunnel & Signal Recovery** | **Auto** | Basic |
+| **Install Alongside Spotify** | **Yes** | No |
 
-## What Makes IMA Different
+* **New Modern UI & Redesigned Settings:** Immersive Liquid Glass player, clean vertical Classic Settings list, smart fresh install looks, and instant album art loading.
+* **Live Android Auto Queue Sync:** Switching playlists or asking Gemini for a Daylist clears old tracks and updates upcoming songs right away while your phone stays locked.
+* **Built for Everyday Drives:** Instant steering wheel skips, smooth Song Radio handoffs, Airplane Mode and tunnel recovery, autoplay on connect, and Passenger Remote Control.
 
-* **Live Android Auto Queue Sync:** Switching playlists or asking Gemini for a Daylist clears old tracks and updates upcoming songs right away, even while your phone stays locked.
-* **Spotify Style Car Bar & Smooth Song Radio:** Full Like, Shuffle, Start Song Radio, and Repeat buttons with active dots and clean Song Radio handoffs without Track 1 flashes or duplicate reloads.
-* **Extensive Bug Fixes Over Official Revera:** Instant steering wheel skips, faster prewarmed startup, mobile data rebuffer cushion, tunnel and Airplane Mode recovery, auto play on connect toggle, Passenger Remote Control, plus fixes for false search sign outs, volume sync, Android 17 background startup, phone call resume, and Library pagination.
+## Install
 
-## Install in 1 Minute
-
-1. Tap **Download Latest APK** above (or grab [ARMv7](https://github.com/hunter-pkg/Revera-AA/releases/download/v1.3.1/IMA-1.3.1-ARMv7.apk), [Universal](https://github.com/hunter-pkg/Revera-AA/releases/download/v1.3.1/IMA-1.3.1-universal.apk), or [Android TV](https://github.com/hunter-pkg/Revera-AA/releases/download/v1.3.1/IMA-1.3.1-TV.apk)).
+1. Tap **Download Latest APK** above (or pick [ARMv7](https://github.com/hunter-pkg/Revera-AA/releases/download/v1.3.1/IMA-1.3.1-ARMv7.apk), [Universal](https://github.com/hunter-pkg/Revera-AA/releases/download/v1.3.1/IMA-1.3.1-universal.apk), or [Android TV](https://github.com/hunter-pkg/Revera-AA/releases/download/v1.3.1/IMA-1.3.1-TV.apk)).
 2. Install the APK, sign in to Spotify or YouTube Music, and set Battery usage to **Unrestricted**.
-3. If IMA does not appear on your car screen, open phone **Settings > Android Auto**, tap **Version** 10 times, open **3 dot menu > Developer settings**, enable **Unknown sources**, and reconnect.
+3. If IMA Music does not show up on your car screen, open phone **Settings > Android Auto**, tap **Version** 10 times, open **3 dot menu > Developer settings**, turn on **Unknown sources**, and reconnect.
 
-## Optional: Spotify Name & Icon Patch (Morphe)
+## Morphe Patch
 
-Want the classic Spotify name and green icon on your phone and car screen? Add our companion patch repository **[hunter-pkg/revera-aa-morphe-patches](https://github.com/hunter-pkg/revera-aa-morphe-patches)** in Morphe Manager:
+Want the classic Spotify name and green icon on your phone and car screen? Add the companion patch repository **[hunter-pkg/revera-aa-morphe-patches](https://github.com/hunter-pkg/revera-aa-morphe-patches)** in Morphe Manager:
 
 <p><a href="https://morphe.software/add-source?github=hunter-pkg/revera-aa-morphe-patches&name=Spotify+%28IMA%29">
   <img src="https://raw.githubusercontent.com/hunter-pkg/revera-aa-morphe-patches/main/.github/assets/add-to-morphe.svg" alt="Add to Morphe" height="48">
 </a></p>
 
-## Supported Cars, Support & License
+## Gemini Voice
 
-Search 400+ supported cars and stereos on **[hunter-pkg.github.io/IMA/#cars](https://hunter-pkg.github.io/IMA/#cars)** or **[submit your car model](https://github.com/hunter-pkg/Revera-AA/issues/new?template=car_compatibility.yml)**. Need help? Open **[Discussions](https://github.com/hunter-pkg/Revera-AA/issues)**, **[Issues](https://github.com/hunter-pkg/Revera-AA/issues/new/choose)**, or view **[CHANGELOG.md](CHANGELOG.md)**.
-
-Licensed under **[GPL 3.0](LICENSE)**. Originally derived from [Myspoti](https://github.com/kota-zo/myspoti), [Orpheon](https://github.com/kota-zo/Orpheon), and [Revera](https://github.com/caruno-git/Revera), with UI and equalizer components from [BitChord](https://github.com/kushagrasinghx/BitChord). Full notices in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Not affiliated with Spotify AB or Google LLC.
-
-<sub>Package: <code>app.revera.aa</code> | Version: <code>1.3.1</code> | <code>arm64-v8a</code> (<code>IMA-1.3.1-ARMv8.apk</code>) | <code>app.revera.aa 1.3.1 arm64</code></sub>
-
-### Gemini Voice Setup
 *Currently works on Android Auto only (not on Android phones yet).*
 
 1. Open **Gemini**, tap your **Profile picture**, go to **Connected Apps**, and turn on **Spotify**.
@@ -81,3 +79,11 @@ Licensed under **[GPL 3.0](LICENSE)**. Originally derived from [Myspoti](https:/
 ```text
 Whenever I ask to 'play' or 'search' for a song, artist, or music, always invoke the @Spotify extension to play it directly in the Spotify app. Never reply with only text.
 ```
+
+## Support & License
+
+Search 400+ supported cars and stereos on **[hunter-pkg.github.io/IMA/#cars](https://hunter-pkg.github.io/IMA/#cars)** or **[submit your car model](https://github.com/hunter-pkg/Revera-AA/issues/new?template=car_compatibility.yml)**. Need help? Open **[Issues](https://github.com/hunter-pkg/Revera-AA/issues/new/choose)** or check **[CHANGELOG.md](CHANGELOG.md)**.
+
+Licensed under **[GPL 3.0](LICENSE)**. Full upstream credits and third party license notices are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Not affiliated with Spotify AB or Google LLC.
+
+<sub>Package: <code>app.revera.aa</code> | Version: <code>1.3.1</code> | <code>arm64-v8a</code> (<code>IMA-1.3.1-ARMv8.apk</code>) | <code>armeabi-v7a</code> (<code>IMA-1.3.1-ARMv7.apk</code>) | <code>app.revera.aa 1.3.1 arm64-v8a</code> | <code>app.revera.aa 1.3.1 armeabi-v7a</code></sub>
