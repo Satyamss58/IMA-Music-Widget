@@ -64,6 +64,7 @@ internal object LocalQueuePrefetch {
         remainingCurrentMs: Long,
         forceRestart: Boolean = false,
     ) {
+        preloadCovers(tracks, currentIndex)
         val candidates = QueuePrefetcher.selectUpcoming(
             queue = tracks,
             currentIndex = currentIndex,
@@ -82,6 +83,26 @@ internal object LocalQueuePrefetch {
             durationMs = { it.durationMs },
         )
         prefetcher.schedule(candidates, forceRestart = forceRestart)
+    }
+
+    private val preloadedCovers = java.util.Collections.synchronizedSet(LinkedHashSet<String>())
+
+    private fun preloadCovers(tracks: List<LocalTrack>, currentIndex: Int) {
+        if (DataSaver.active || !OfflineStore.isOnline(Graph.app)) return
+        val urls = (1..3).mapNotNull { o ->
+            tracks.getOrNull(currentIndex + o)?.artUri?.toString()?.takeIf { it.startsWith("http") }
+                ?.let(app.myspoti.host.android.Covers::large)
+        }.filter { preloadedCovers.add(it) }
+        if (urls.isEmpty()) return
+        if (preloadedCovers.size > 120) synchronized(preloadedCovers) {
+            while (preloadedCovers.size > 80) preloadedCovers.iterator().let { it.next(); it.remove() }
+        }
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            runCatching {
+                val rm = com.bumptech.glide.Glide.with(Graph.app)
+                urls.forEach { rm.load(it).diskCacheStrategy(com.bumptech.glide.load.engine.DiskCacheStrategy.ALL).centerCrop().preload(640, 640) }
+            }
+        }
     }
 
     fun cancel(clearHeads: Boolean = false) {

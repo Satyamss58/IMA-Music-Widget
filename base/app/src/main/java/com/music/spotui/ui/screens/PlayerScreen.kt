@@ -127,6 +127,24 @@ fun PlayerScreen(navController: NavController) {
     val songTitle = playerViewModel.currentSongTitle.value
     val songSinger = playerViewModel.currentSongSinger.value
     val songCoverUri = playerViewModel.currentSongCoverUri.value
+    val coverCtx = androidx.compose.ui.platform.LocalContext.current
+    val largeSongCover = app.myspoti.host.android.Covers.large(songCoverUri)
+    val heldCover = remember { mutableStateOf("") }
+    val curCoverKey = remember { mutableStateOf(largeSongCover) }
+    if (largeSongCover.isNotBlank() && largeSongCover != curCoverKey.value) {
+        heldCover.value = curCoverKey.value; curCoverKey.value = largeSongCover
+    }
+    androidx.compose.runtime.LaunchedEffect(songCoverUri) {
+        if (com.music.spotui.data.DataSaver.active) return@LaunchedEffect
+        val q = SongPlayer.engineQueue.value
+        val n = SongPlayer.nowPlaying.value
+        val urls = (listOfNotNull(n.prev?.coverUri, n.next?.coverUri) + q.queued.take(3).map { it.song.coverUri } + q.nextUp.take(3).map { it.song.coverUri })
+            .filter { it.isNotBlank() }.map(app.myspoti.host.android.Covers::large).distinct()
+        runCatching {
+            val rm = com.bumptech.glide.Glide.with(coverCtx)
+            urls.forEach { rm.load(it).diskCacheStrategy(com.bumptech.glide.load.engine.DiskCacheStrategy.ALL).centerCrop().preload(640, 640) }
+        }
+    }
     val songPlayingState = playerViewModel.currentSongPlayingState.value
     val audioBuffering = SongPlayer.isBuffering
     // T4: the page shows no track during an ad break; an explicit ad state is shown instead.
@@ -602,7 +620,11 @@ fun PlayerScreen(navController: NavController) {
                             }.artworkLoop(page == 1 && songPlayingState && !audioBuffering && !canvasOn && !showLyrics && !adPlaying),
                         model = app.myspoti.host.android.Covers.large(cover),
                         contentScale = ContentScale.Crop,
-                        contentDescription = "")
+                        contentDescription = "",
+                        requestBuilderTransform = { rb ->
+                            val fb = if (page == 1) heldCover.value else ""
+                            if (fb.isNotBlank()) rb.thumbnail(com.bumptech.glide.Glide.with(coverCtx).load(fb).centerCrop()) else rb
+                        })
                     // The song a crossfade fades out, dissolving into this one.
                     if (page == 1) com.music.spotui.ui.components.SongBlendCover(
                         blend,

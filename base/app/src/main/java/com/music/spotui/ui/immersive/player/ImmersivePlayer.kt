@@ -468,7 +468,25 @@ private fun rememberNeighborCovers(): Pair<String?, String?> {
         ?: np.next?.coverUri?.takeIf { it.isNotBlank() })
     val prev = prevRaw?.let(app.myspoti.host.android.Covers::large)
     val next = nextRaw?.let(app.myspoti.host.android.Covers::large)
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(prev, next, queue) {
+        if (com.music.spotui.data.DataSaver.active) return@LaunchedEffect
+        val urls = (listOfNotNull(prev, next) + queue.queued.take(3).map { it.song.coverUri } + queue.nextUp.take(3).map { it.song.coverUri })
+            .filter { it.isNotBlank() }.map(app.myspoti.host.android.Covers::large).distinct()
+        runCatching {
+            val rm = com.bumptech.glide.Glide.with(ctx)
+            urls.forEach { rm.load(it).diskCacheStrategy(com.bumptech.glide.load.engine.DiskCacheStrategy.ALL).centerCrop().preload(COVER_DECODE_PX, COVER_DECODE_PX) }
+        }
+    }
     return prev to next
+}
+
+@Composable
+private fun rememberHeldCover(url: String): String {
+    val held = remember { mutableStateOf("") }
+    val cur = remember { mutableStateOf(url) }
+    if (url.isNotBlank() && url != cur.value) { held.value = cur.value; cur.value = url }
+    return held.value
 }
 
 @Composable
@@ -925,14 +943,19 @@ fun ImmersivePlayer(
                                 }
                                 .background(Color.Black.copy(alpha = 0.18f)),
                         ) {
+                            val heldCover = rememberHeldCover(shownCoverUrl)
+                            val glideCtx = androidx.compose.ui.platform.LocalContext.current
                             GlideImage(
                                 model = shownCoverUrl.takeIf { it.isNotBlank() },
                                 contentDescription = null,
                                 contentScale = ContentScale.Crop,
-                                loading = placeholder(R.drawable.placeholder),
+                                loading = if (heldCover.isBlank()) placeholder(R.drawable.placeholder) else null,
                                 failure = placeholder(R.drawable.placeholder),
                                 modifier = Modifier.fillMaxSize().artworkLoop(PlayerSheet.open.value && state.playing && !state.buffering && !state.adPlaying && !canvasOn && panel == Panel.NONE),
-                                requestBuilderTransform = { it.override(COVER_DECODE_PX) },
+                                requestBuilderTransform = {
+                                    val b = it.override(COVER_DECODE_PX)
+                                    if (heldCover.isNotBlank()) b.thumbnail(com.bumptech.glide.Glide.with(glideCtx).load(heldCover).override(COVER_DECODE_PX).centerCrop()) else b
+                                },
                             )
                             if (coverSwipe.overrideCoverUrl == null && coverSwipe.outgoingCoverUrl == null) {
                                 SongBlendCover(blend, Modifier.fillMaxSize()) { it.override(COVER_DECODE_PX) }
@@ -1513,14 +1536,19 @@ private fun LandscapePlayer(
                                         }
                                         .background(Color.Black.copy(alpha = 0.18f)),
                                 ) {
+                                    val heldCover = rememberHeldCover(shownCoverUrl)
+                                    val glideCtx = androidx.compose.ui.platform.LocalContext.current
                                     GlideImage(
                                         model = shownCoverUrl.takeIf { it.isNotBlank() },
                                         contentDescription = null,
                                         contentScale = ContentScale.Crop,
-                                        loading = placeholder(R.drawable.placeholder),
+                                        loading = if (heldCover.isBlank()) placeholder(R.drawable.placeholder) else null,
                                         failure = placeholder(R.drawable.placeholder),
                                         modifier = Modifier.fillMaxSize(),
-                                        requestBuilderTransform = { it.override(COVER_DECODE_PX) },
+                                        requestBuilderTransform = {
+                                            val b = it.override(COVER_DECODE_PX)
+                                            if (heldCover.isNotBlank()) b.thumbnail(com.bumptech.glide.Glide.with(glideCtx).load(heldCover).override(COVER_DECODE_PX).centerCrop()) else b
+                                        },
                                     )
                                     if (coverSwipe.overrideCoverUrl == null && coverSwipe.outgoingCoverUrl == null) {
                                         SongBlendCover(state.blend, Modifier.fillMaxSize()) { it.override(COVER_DECODE_PX) }
