@@ -69,6 +69,8 @@ Want the classic Spotify name and green icon on your phone and car screen? Add t
   <img src="https://raw.githubusercontent.com/hunter-pkg/revera-aa-morphe-patches/main/.github/assets/add-to-morphe.svg" alt="Add to Morphe" height="48">
 </a></p>
 
+> Right after a new release, if Morphe shows **Continue to Google**, wait a few hours until the direct GitHub link appears (or download the APK above and pick it in Morphe).
+
 ## Gemini Voice
 
 *Currently works on Android Auto only (not on Android phones yet).*
