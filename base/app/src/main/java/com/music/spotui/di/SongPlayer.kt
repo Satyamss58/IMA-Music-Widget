@@ -2970,12 +2970,13 @@ object SongPlayer {
         } else baseList
         val fallbackAction: () -> Unit = if (forward && leftHistory.isNotEmpty()) {
             val nextRest = local?.first?.drop(1).orEmpty()
-            {
+            val action: () -> Unit = {
                 if (nextRest.isNotEmpty()) fallbackRest = Triple(id, nextRest, name)
                 fallbackPrev = Triple(id, leftHistory, target)
                 fallbackRestartAtMs = 0L
                 fallback()
             }
+            action
         } else fallback
         if (forward && !spotifyFirst && !com.music.spotui.data.preferences.ExtensionStartupPref.waitForExtensions &&
             local == null && api.player.state.value?.item?.uri == SPOTIFY_TRACK_PREFIX + id) {
