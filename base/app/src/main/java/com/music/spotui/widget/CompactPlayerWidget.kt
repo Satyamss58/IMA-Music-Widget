@@ -41,7 +41,7 @@ class CompactPlayerWidget : AppWidgetProvider() {
 
         fun render(context: Context, manager: AppWidgetManager, ids: IntArray) {
             val s = MusicWidgetHub.currentSnapshot()
-            val bmp = MusicWidgetHub.currentCoverBitmap()
+            val bmp = if (com.music.spotui.data.preferences.WidgetPrefs.showCover) MusicWidgetHub.currentCoverBitmap() else null
             val views = RemoteViews(context.packageName, R.layout.widget_compact_player).apply {
                 setTextViewText(R.id.widget_title, s.title.ifBlank { context.getString(R.string.app_name) })
                 setTextViewText(R.id.widget_artist, s.artist)

@@ -21,6 +21,7 @@ import app.myspoti.host.android.MyspotiRuntime
 import com.music.spotui.data.api.LyricsApi
 import com.music.spotui.data.entity.Lyrics
 import com.music.spotui.data.offline.OfflineStore
+import com.music.spotui.data.preferences.WidgetPrefs
 import com.music.spotui.di.LocalPlayer
 import com.music.spotui.di.SongPlayer
 import com.music.spotui.extensions.ExtensionAudio
@@ -234,9 +235,11 @@ object MusicWidgetHub {
         if (changedVisually) renderAll(app)
 
         // Cover art fetches.
-        if (coverUrl != null && coverUrl != currentCoverUrl) fetchCurrentCover(app, coverUrl)
-        val nextUrl = next1?.coverUrl
-        if (nextUrl != null && nextUrl != nextCoverUrl && hasDashboardWidget(app)) fetchNextCover(app, nextUrl)
+        if (WidgetPrefs.showCover) {
+            if (coverUrl != null && coverUrl != currentCoverUrl) fetchCurrentCover(app, coverUrl)
+            val nextUrl = next1?.coverUrl
+            if (nextUrl != null && nextUrl != nextCoverUrl && hasDashboardWidget(app)) fetchNextCover(app, nextUrl)
+        }
 
         // Quality metadata probe for Spotify Web Player (async, retries until stream info arrives).
         if (!ad && uri.isNotBlank() && !LocalPlayer.active.value && (trackChanged || qualityUri != uri)) {
@@ -247,8 +250,8 @@ object MusicWidgetHub {
             qualityUri = uri
         }
 
-        // Lyrics fetch only when a lyrics-capable widget (2x1 or 4x2) is placed.
-        if (!ad && title.isNotBlank() && hasLyricsWidget(app)) {
+        // Lyrics fetch only when enabled and a lyrics-capable widget (2x1 or 4x2) is placed.
+        if (WidgetPrefs.showLyrics && !ad && title.isNotBlank() && hasLyricsWidget(app)) {
             if (trackChanged || cachedLyricsKey != trackKey) {
                 fetchLyrics(app, trackId, title, artist, album, durationMs, coverUrl.orEmpty(), trackKey)
             }
@@ -458,7 +461,8 @@ object MusicWidgetHub {
     private fun syncTicker(app: Context) {
         val s = snapshot
         val lyrics = cachedLyrics
-        val shouldTick = s.playing &&
+        val shouldTick = WidgetPrefs.showLyrics &&
+            s.playing &&
             !s.ad &&
             lyrics != null &&
             lyrics.synced &&
@@ -603,7 +607,7 @@ object MusicWidgetHub {
         compact: Boolean,
     ) {
         val text = if (compact) badge.shortLabel else badge.label
-        if (text.isBlank() || badge.tier == QualityTier.NONE) {
+        if (!WidgetPrefs.showQuality || text.isBlank() || badge.tier == QualityTier.NONE) {
             views.setViewVisibility(containerId, View.GONE)
             return
         }
@@ -653,8 +657,50 @@ object MusicWidgetHub {
         s.lyrics.current.isNotBlank() -> s.lyrics.current
         s.lyricsStatus == LyricsStatus.LOADING -> context.getString(R.string.widget_lyrics_loading)
         s.title.isBlank() -> context.getString(R.string.widget_lyrics_empty)
-        s.album.isNotBlank() -> s.album
-        s.artist.isNotBlank() -> s.artist
         else -> context.getString(R.string.widget_lyrics_none)
+    }
+
+    /** Re-renders all placed widgets and updates lyrics ticker/fetches when a setting changes. */
+    fun onPrefsChanged(context: Context) {
+        val app = context.applicationContext
+        appRef = app
+        if (WidgetPrefs.showCover && snapshot.coverUrl != null && snapshot.coverUrl != currentCoverUrl) {
+            fetchCurrentCover(app, snapshot.coverUrl!!)
+        }
+        if (WidgetPrefs.showCover && hasDashboardWidget(app)) {
+            snapshot.next?.coverUrl?.takeIf { it != nextCoverUrl }?.let { fetchNextCover(app, it) }
+        }
+        if (!WidgetPrefs.showLyrics) {
+            stopTicker()
+            lyricsJob?.cancel()
+        } else if (!snapshot.ad && snapshot.title.isNotBlank() && hasLyricsWidget(app)) {
+            val s = snapshot
+            val key = lyricsTrackKey(s.trackId, s.title, s.artist, s.album, s.durationMs)
+            if (cachedLyricsKey != key) {
+                fetchLyrics(app, s.trackId, s.title, s.artist, s.album, s.durationMs, s.coverUrl.orEmpty(), key)
+            }
+        }
+        renderAll(app)
+        syncTicker(app)
+    }
+
+    /** Re-reads quality, covers, lyrics, and redraws all placed widgets right now. */
+    fun forceRefresh(context: Context) {
+        val app = context.applicationContext
+        appRef = app
+        val prev = snapshot
+        val updatedQuality = if (prev.ad) QualityBadge.Empty else resolveImmediateQuality(app) ?: prev.quality
+        snapshot = prev.copy(quality = updatedQuality)
+        currentCoverUrl = null
+        nextCoverUrl = null
+        cachedLyricsKey = ""
+        onPrefsChanged(app)
+    }
+
+    /** Asks the launcher to pin [cls] to the home screen; returns false if unsupported. */
+    fun requestPin(context: Context, cls: Class<*>): Boolean {
+        val mgr = AppWidgetManager.getInstance(context)
+        if (!mgr.isRequestPinAppWidgetSupported) return false
+        return runCatching { mgr.requestPinAppWidget(ComponentName(context, cls), null, null) }.getOrDefault(false)
     }
 }

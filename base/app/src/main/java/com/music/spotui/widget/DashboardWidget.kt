@@ -49,8 +49,9 @@ class DashboardWidget : AppWidgetProvider() {
 
         fun render(context: Context, manager: AppWidgetManager, ids: IntArray) {
             val s = MusicWidgetHub.currentSnapshot()
-            val cover = MusicWidgetHub.currentCoverBitmap()
-            val nextCover = MusicWidgetHub.nextCoverBitmap()
+            val showCover = com.music.spotui.data.preferences.WidgetPrefs.showCover
+            val cover = if (showCover) MusicWidgetHub.currentCoverBitmap() else null
+            val nextCover = if (showCover) MusicWidgetHub.nextCoverBitmap() else null
             val wideViews = buildViews(context, s, cover, nextCover, compact = false)
             val views = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 val compactViews = buildViews(context, s, cover, nextCover, compact = true)
@@ -73,8 +74,19 @@ class DashboardWidget : AppWidgetProvider() {
             nextCover: android.graphics.Bitmap?,
             compact: Boolean,
         ): RemoteViews {
-            val layout = if (compact) R.layout.widget_dashboard_compact else R.layout.widget_dashboard
-            val currentLyric = MusicWidgetHub.lyricLineOrFallback(context, s)
+            val swapped = com.music.spotui.data.preferences.WidgetPrefs.swapDashboardSections
+            val layout = when {
+                compact && swapped -> R.layout.widget_dashboard_compact_swapped
+                compact -> R.layout.widget_dashboard_compact
+                swapped -> R.layout.widget_dashboard_swapped
+                else -> R.layout.widget_dashboard
+            }
+            val showLyrics = com.music.spotui.data.preferences.WidgetPrefs.showLyrics
+            val currentLyric = if (showLyrics) {
+                MusicWidgetHub.lyricLineOrFallback(context, s)
+            } else {
+                context.getString(R.string.widget_lyrics_disabled)
+            }
             val next = s.next
             val next2 = s.next2
             return RemoteViews(context.packageName, layout).apply {
@@ -141,7 +153,7 @@ class DashboardWidget : AppWidgetProvider() {
                         setViewVisibility(R.id.widget_next2_line, View.GONE)
                     }
 
-                    val showSurrounding = s.lyrics.current.isNotBlank() && !s.ad
+                    val showSurrounding = showLyrics && s.lyrics.current.isNotBlank() && !s.ad
                     if (showSurrounding && s.lyrics.prev.isNotBlank()) {
                         setTextViewText(R.id.widget_lyric_prev, s.lyrics.prev)
                         setViewVisibility(R.id.widget_lyric_prev, View.VISIBLE)

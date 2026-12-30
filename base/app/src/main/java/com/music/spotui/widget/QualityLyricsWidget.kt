@@ -46,7 +46,7 @@ class QualityLyricsWidget : AppWidgetProvider() {
 
         fun render(context: Context, manager: AppWidgetManager, ids: IntArray) {
             val s = MusicWidgetHub.currentSnapshot()
-            val bmp = MusicWidgetHub.currentCoverBitmap()
+            val bmp = if (com.music.spotui.data.preferences.WidgetPrefs.showCover) MusicWidgetHub.currentCoverBitmap() else null
             val compactViews = buildViews(context, s, bmp, wide = false)
             val views = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 val wideViews = buildViews(context, s, bmp, wide = true)
@@ -74,11 +74,17 @@ class QualityLyricsWidget : AppWidgetProvider() {
             } else {
                 s.album.ifBlank { s.artist }
             }
-            val lyricText = MusicWidgetHub.lyricLineOrFallback(context, s)
+            val showLyrics = com.music.spotui.data.preferences.WidgetPrefs.showLyrics
+            val lyricText = if (showLyrics) MusicWidgetHub.lyricLineOrFallback(context, s) else ""
             return RemoteViews(context.packageName, layout).apply {
                 setTextViewText(R.id.widget_title, s.title.ifBlank { context.getString(R.string.app_name) })
                 setTextViewText(R.id.widget_subtitle, subtitle)
-                setTextViewText(R.id.widget_lyric_line, lyricText)
+                if (showLyrics) {
+                    setViewVisibility(R.id.widget_lyric_line, android.view.View.VISIBLE)
+                    setTextViewText(R.id.widget_lyric_line, lyricText)
+                } else {
+                    setViewVisibility(R.id.widget_lyric_line, android.view.View.GONE)
+                }
                 if (cover != null) {
                     setImageViewBitmap(R.id.widget_cover, cover)
                 } else {
