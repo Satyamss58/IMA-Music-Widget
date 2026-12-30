@@ -607,6 +607,90 @@ fun SettingsScreen(navController: NavController) {
                 checked = com.music.spotui.data.preferences.HideAudiobooksPref.on,
                 onChecked = { com.music.spotui.data.preferences.HideAudiobooksPref.set(ctx, it) },
             )
+            Section(R.string.settings_section_widgets)
+            OptionRow(
+                label = stringResource(R.string.settings_widget_quality_title),
+                detail = stringResource(R.string.settings_widget_quality_detail),
+                checked = com.music.spotui.data.preferences.WidgetPrefs.showQuality,
+                onChecked = { com.music.spotui.data.preferences.WidgetPrefs.setShowQuality(ctx, it) },
+            )
+            OptionRow(
+                label = stringResource(R.string.settings_widget_lyrics_title),
+                detail = stringResource(R.string.settings_widget_lyrics_detail),
+                checked = com.music.spotui.data.preferences.WidgetPrefs.showLyrics,
+                onChecked = { com.music.spotui.data.preferences.WidgetPrefs.setShowLyrics(ctx, it) },
+            )
+            OptionRow(
+                label = stringResource(R.string.settings_widget_swap_title),
+                detail = stringResource(R.string.settings_widget_swap_detail),
+                checked = com.music.spotui.data.preferences.WidgetPrefs.swapDashboardSections,
+                onChecked = { com.music.spotui.data.preferences.WidgetPrefs.setSwapDashboardSections(ctx, it) },
+            )
+            OptionRow(
+                label = stringResource(R.string.settings_widget_cover_title),
+                detail = stringResource(R.string.settings_widget_cover_detail),
+                checked = com.music.spotui.data.preferences.WidgetPrefs.showCover,
+                onChecked = { com.music.spotui.data.preferences.WidgetPrefs.setShowCover(ctx, it) },
+            )
+            val currentWidgetFont = com.music.spotui.data.preferences.WidgetPrefs.font
+            val fontLabelRes = when (currentWidgetFont) {
+                com.music.spotui.data.preferences.WidgetPrefs.WidgetFont.DEFAULT -> R.string.settings_widget_font_default
+                com.music.spotui.data.preferences.WidgetPrefs.WidgetFont.SERIF -> R.string.settings_widget_font_serif
+                com.music.spotui.data.preferences.WidgetPrefs.WidgetFont.MONOSPACE -> R.string.settings_widget_font_monospace
+                com.music.spotui.data.preferences.WidgetPrefs.WidgetFont.CONDENSED -> R.string.settings_widget_font_condensed
+            }
+            Column(
+                Modifier.fillMaxWidth().clickable {
+                    val entries = com.music.spotui.data.preferences.WidgetPrefs.WidgetFont.entries
+                    val next = entries[(entries.indexOf(currentWidgetFont) + 1) % entries.size]
+                    com.music.spotui.data.preferences.WidgetPrefs.setFont(ctx, next)
+                }.padding(horizontal = 20.dp, vertical = 10.dp),
+            ) {
+                Text(stringResource(R.string.settings_widget_font_title), color = AppText, fontSize = 16.sp)
+                Text(stringResource(R.string.settings_widget_font_detail, stringResource(fontLabelRes)), color = AppMuted, fontSize = 12.sp)
+            }
+            val currentWidgetSize = com.music.spotui.data.preferences.WidgetPrefs.fontSize
+            val sizeLabelRes = when (currentWidgetSize) {
+                com.music.spotui.data.preferences.WidgetPrefs.WidgetFontSize.SMALL -> R.string.settings_widget_size_small
+                com.music.spotui.data.preferences.WidgetPrefs.WidgetFontSize.NORMAL -> R.string.settings_widget_size_normal
+                com.music.spotui.data.preferences.WidgetPrefs.WidgetFontSize.LARGE -> R.string.settings_widget_size_large
+                com.music.spotui.data.preferences.WidgetPrefs.WidgetFontSize.XLARGE -> R.string.settings_widget_size_xlarge
+            }
+            Column(
+                Modifier.fillMaxWidth().clickable {
+                    val entries = com.music.spotui.data.preferences.WidgetPrefs.WidgetFontSize.entries
+                    val next = entries[(entries.indexOf(currentWidgetSize) + 1) % entries.size]
+                    com.music.spotui.data.preferences.WidgetPrefs.setFontSize(ctx, next)
+                }.padding(horizontal = 20.dp, vertical = 10.dp),
+            ) {
+                Text(stringResource(R.string.settings_widget_font_size_title), color = AppText, fontSize = 16.sp)
+                Text(stringResource(R.string.settings_widget_font_size_detail, stringResource(sizeLabelRes)), color = AppMuted, fontSize = 12.sp)
+            }
+            for ((labelRes, detailRes, cls) in listOf(
+                Triple(R.string.settings_widget_add_mini, R.string.widget_compact_description, com.music.spotui.widget.CompactPlayerWidget::class.java),
+                Triple(R.string.settings_widget_add_bar, R.string.widget_quality_lyrics_description, com.music.spotui.widget.QualityLyricsWidget::class.java),
+                Triple(R.string.settings_widget_add_dashboard, R.string.widget_dashboard_description, com.music.spotui.widget.DashboardWidget::class.java),
+            )) {
+                Column(
+                    Modifier.fillMaxWidth().clickable {
+                        if (!com.music.spotui.widget.MusicWidgetHub.requestPin(ctx, cls)) {
+                            android.widget.Toast.makeText(ctx, ctx.getString(R.string.settings_widget_pin_unsupported), android.widget.Toast.LENGTH_SHORT).show()
+                        }
+                    }.padding(horizontal = 20.dp, vertical = 10.dp),
+                ) {
+                    Text(stringResource(labelRes), color = AppText, fontSize = 16.sp)
+                    Text(stringResource(detailRes), color = AppMuted, fontSize = 12.sp)
+                }
+            }
+            Column(
+                Modifier.fillMaxWidth().clickable {
+                    com.music.spotui.widget.MusicWidgetHub.forceRefresh(ctx)
+                    android.widget.Toast.makeText(ctx, ctx.getString(R.string.settings_widget_refreshed), android.widget.Toast.LENGTH_SHORT).show()
+                }.padding(horizontal = 20.dp, vertical = 10.dp),
+            ) {
+                Text(stringResource(R.string.settings_widget_refresh_title), color = AppText, fontSize = 16.sp)
+                Text(stringResource(R.string.settings_widget_refresh_detail), color = AppMuted, fontSize = 12.sp)
+            }
             // Material You: the wallpaper's accent (Android 12+), in place of the one picked below.
             if (com.music.spotui.data.preferences.DynamicColorPref.available) OptionRow(
                 label = stringResource(R.string.settings_dynamic_color_title),
