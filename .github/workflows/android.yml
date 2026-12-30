@@ -55,7 +55,7 @@ jobs:
             printf '%s' "$DEBUG_KEYSTORE_BASE64" | base64 --decode > "$HOME/.android/debug.keystore"
           fi
       - name: Unit tests
-        run: ./gradlew :app:testDebugUnitTest :host-android:testDebugUnitTest :extensions:test :api-spotify:test :host-cdp:test
+        run: ./gradlew :app:testDebugUnitTest :host-android:testDebugUnitTest :extensions:test :api-spotify:test :host-cdp:test --max-workers=2 -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g" -Dkotlin.daemon.jvmargs="-Xmx4g" -Pkotlin.daemon.jvmargs="-Xmx4g"
 
       - name: Test reports
         if: ${{ failure() }}
@@ -83,7 +83,7 @@ jobs:
 
       - name: Debug APK
         if: ${{ !startsWith(github.ref, 'refs/tags/v') && !(github.event_name == 'workflow_dispatch' && inputs.build_type == 'release-dev') }}
-        run: ./gradlew assembleDebug
+        run: ./gradlew assembleDebug --max-workers=2 -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g" -Dkotlin.daemon.jvmargs="-Xmx4g" -Pkotlin.daemon.jvmargs="-Xmx4g"
 
 
       - uses: actions/upload-artifact@v7
