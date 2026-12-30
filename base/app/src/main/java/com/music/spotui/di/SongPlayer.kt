@@ -1062,7 +1062,7 @@ object SongPlayer {
         val currentUri = _nowPlaying.value.uri
         val queuedAndNext = _queue.value.let { it.queued + it.nextUp }
             .filter { it.song.title.isNotBlank() && (currentUri.isBlank() || it.uri != currentUri) }
-        if (queuedAndNext.isNotEmpty()) return queuedAndNext.take(2)
+        if (queuedAndNext.isNotEmpty()) return queuedAndNext.take(5)
         val fallback = _nowPlaying.value.next?.takeIf { it.title.isNotBlank() } ?: return emptyList()
         return listOf(QueueItem(song = fallback, uri = fallback.url, uid = _nowPlaying.value.contextUri, provider = CONTEXT_FALLBACK_PROVIDER))
     }

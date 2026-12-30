@@ -17,11 +17,38 @@ object WidgetPrefs {
     private const val KEY_SHOW_LYRICS = "show_lyrics"
     private const val KEY_SWAP_DASHBOARD = "swap_dashboard_sections"
     private const val KEY_SHOW_COVER = "show_cover"
+    private const val KEY_FONT = "font_family"
+    private const val KEY_FONT_SIZE = "font_size"
+
+    enum class WidgetFont(val id: String, val family: String) {
+        DEFAULT("default", "sans-serif"),
+        SERIF("serif", "serif"),
+        MONOSPACE("monospace", "monospace"),
+        CONDENSED("condensed", "sans-serif-condensed");
+
+        companion object {
+            fun fromId(id: String?): WidgetFont = entries.firstOrNull { it.id == id } ?: DEFAULT
+        }
+    }
+
+    enum class WidgetFontSize(val id: String, val scale: Float) {
+        SMALL("small", 0.85f),
+        NORMAL("normal", 1.0f),
+        LARGE("large", 1.15f),
+        XLARGE("xlarge", 1.30f);
+
+        companion object {
+            fun fromId(id: String?): WidgetFontSize = entries.firstOrNull { it.id == id } ?: NORMAL
+        }
+    }
 
     private fun prefs(c: Context) = c.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
 
     private fun readBool(key: String, default: Boolean): Boolean =
         runCatching { prefs(Graph.app).getBoolean(key, default) }.getOrDefault(default)
+
+    private fun readString(key: String): String? =
+        runCatching { prefs(Graph.app).getString(key, null) }.getOrNull()
 
     var showQuality by mutableStateOf(readBool(KEY_SHOW_QUALITY, true))
         private set
@@ -34,6 +61,12 @@ object WidgetPrefs {
         private set
 
     var showCover by mutableStateOf(readBool(KEY_SHOW_COVER, true))
+        private set
+
+    var font by mutableStateOf(WidgetFont.fromId(readString(KEY_FONT)))
+        private set
+
+    var fontSize by mutableStateOf(WidgetFontSize.fromId(readString(KEY_FONT_SIZE)))
         private set
 
     fun setShowQuality(context: Context, value: Boolean) {
@@ -57,6 +90,18 @@ object WidgetPrefs {
     fun setShowCover(context: Context, value: Boolean) {
         showCover = value
         prefs(context).edit().putBoolean(KEY_SHOW_COVER, value).apply()
+        MusicWidgetHub.onPrefsChanged(context)
+    }
+
+    fun setFont(context: Context, value: WidgetFont) {
+        font = value
+        prefs(context).edit().putString(KEY_FONT, value.id).apply()
+        MusicWidgetHub.onPrefsChanged(context)
+    }
+
+    fun setFontSize(context: Context, value: WidgetFontSize) {
+        fontSize = value
+        prefs(context).edit().putString(KEY_FONT_SIZE, value.id).apply()
         MusicWidgetHub.onPrefsChanged(context)
     }
 }

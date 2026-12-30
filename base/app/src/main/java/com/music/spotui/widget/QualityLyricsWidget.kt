@@ -76,11 +76,11 @@ class QualityLyricsWidget : AppWidgetProvider() {
             val showLyrics = com.music.spotui.data.preferences.WidgetPrefs.showLyrics
             val lyricText = if (showLyrics) MusicWidgetHub.lyricLineOrFallback(context, s) else ""
             return RemoteViews(context.packageName, layout).apply {
-                setTextViewText(R.id.widget_title, s.title.ifBlank { context.getString(R.string.app_name) })
-                setTextViewText(R.id.widget_subtitle, subtitle)
+                MusicWidgetHub.setStyledText(this, R.id.widget_title, s.title.ifBlank { context.getString(R.string.app_name) }, if (wide) 13f else 12f)
+                MusicWidgetHub.setStyledText(this, R.id.widget_subtitle, subtitle, if (wide) 10.5f else 9.5f)
                 if (showLyrics) {
                     setViewVisibility(R.id.widget_lyric_line, android.view.View.VISIBLE)
-                    setTextViewText(R.id.widget_lyric_line, lyricText)
+                    MusicWidgetHub.setStyledText(this, R.id.widget_lyric_line, lyricText, if (wide) 10.5f else 10f)
                 } else {
                     setViewVisibility(R.id.widget_lyric_line, android.view.View.GONE)
                 }

@@ -9,12 +9,15 @@ import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
 import app.myspoti.engine.R
+import com.music.spotui.data.preferences.WidgetPrefs
 
 /**
  * Home screen widget (4×2, resizable down to 2×2):
  * - Top section: album art, song name, artist/album, music quality badge, and playback controls.
- * - Bottom-left section: Up Next track(s) (tap to skip directly to the next song).
- * - Bottom-right section: synced lyrics with previous, active, and upcoming lines.
+ * - Bottom-left section: Up Next queue (up to 5 tappable songs on 4×2).
+ * - Bottom-right section: synced lyrics (up to 7 lines filling the card cleanly).
+ * Users can swap the bottom sections, toggle quality/lyrics/artwork, and customize font & size
+ * in Settings → Home screen widgets.
  */
 class DashboardWidget : AppWidgetProvider() {
 
@@ -43,12 +46,21 @@ class DashboardWidget : AppWidgetProvider() {
         private const val REQ_PREV = 301
         private const val REQ_PLAY = 302
         private const val REQ_NEXT = 303
-        private const val REQ_SKIP_UP_NEXT = 304
+        private const val REQ_SKIP_BASE = 310
         private const val REQ_OPEN = 305
+
+        private data class QueueRowIds(val rowId: Int, val numId: Int, val titleId: Int, val artistId: Int)
+
+        private val EXTRA_QUEUE_ROWS = listOf(
+            QueueRowIds(R.id.widget_next_row_1, R.id.widget_next_num_1, R.id.widget_next_title_1, R.id.widget_next_artist_1),
+            QueueRowIds(R.id.widget_next_row_2, R.id.widget_next_num_2, R.id.widget_next_title_2, R.id.widget_next_artist_2),
+            QueueRowIds(R.id.widget_next_row_3, R.id.widget_next_num_3, R.id.widget_next_title_3, R.id.widget_next_artist_3),
+            QueueRowIds(R.id.widget_next_row_4, R.id.widget_next_num_4, R.id.widget_next_title_4, R.id.widget_next_artist_4),
+        )
 
         fun render(context: Context, manager: AppWidgetManager, ids: IntArray) {
             val s = MusicWidgetHub.currentSnapshot()
-            val showCover = com.music.spotui.data.preferences.WidgetPrefs.showCover
+            val showCover = WidgetPrefs.showCover
             val cover = if (showCover) MusicWidgetHub.currentCoverBitmap() else null
             val nextCover = if (showCover) MusicWidgetHub.nextCoverBitmap() else null
             val wideViews = buildViews(context, s, cover, nextCover, compact = false)
@@ -73,23 +85,28 @@ class DashboardWidget : AppWidgetProvider() {
             nextCover: android.graphics.Bitmap?,
             compact: Boolean,
         ): RemoteViews {
-            val swapped = com.music.spotui.data.preferences.WidgetPrefs.swapDashboardSections
+            val swapped = WidgetPrefs.swapDashboardSections
             val layout = when {
                 compact && swapped -> R.layout.widget_dashboard_compact_swapped
                 compact -> R.layout.widget_dashboard_compact
                 swapped -> R.layout.widget_dashboard_swapped
                 else -> R.layout.widget_dashboard
             }
-            val showLyrics = com.music.spotui.data.preferences.WidgetPrefs.showLyrics
+            val showLyrics = WidgetPrefs.showLyrics
             val currentLyric = if (showLyrics) {
                 MusicWidgetHub.lyricLineOrFallback(context, s)
             } else {
                 context.getString(R.string.widget_lyrics_disabled)
             }
-            val next = s.next
-            val next2 = s.next2
+            val upcoming = s.upcomingList()
+            val next = upcoming.getOrNull(0)
             return RemoteViews(context.packageName, layout).apply {
-                setTextViewText(R.id.widget_title, s.title.ifBlank { context.getString(R.string.app_name) })
+                MusicWidgetHub.setStyledText(
+                    this,
+                    R.id.widget_title,
+                    s.title.ifBlank { context.getString(R.string.app_name) },
+                    if (compact) 11.5f else 14f,
+                )
                 if (cover != null) {
                     setImageViewBitmap(R.id.widget_cover, cover)
                 } else {
@@ -110,27 +127,30 @@ class DashboardWidget : AppWidgetProvider() {
                     MusicWidgetHub.broadcastIntent(context, DashboardWidget::class.java, MusicWidgetHub.ACTION_TOGGLE, REQ_PLAY),
                 )
 
-                // Up Next section.
+                // Up Next track 1.
                 if (next != null) {
-                    setTextViewText(R.id.widget_next_title, next.title)
-                    setTextViewText(R.id.widget_next_artist, next.artist)
+                    MusicWidgetHub.setStyledText(this, R.id.widget_next_title, next.title, if (compact) 10f else 11.5f)
+                    MusicWidgetHub.setStyledText(this, R.id.widget_next_artist, next.artist, if (compact) 8.5f else 9.5f)
                     setOnClickPendingIntent(
                         R.id.widget_next_section,
-                        MusicWidgetHub.broadcastIntent(context, DashboardWidget::class.java, MusicWidgetHub.ACTION_SKIP_UP_NEXT, REQ_SKIP_UP_NEXT),
+                        MusicWidgetHub.broadcastIntent(context, DashboardWidget::class.java, MusicWidgetHub.skipActionForIndex(0), REQ_SKIP_BASE),
                     )
                 } else {
-                    setTextViewText(R.id.widget_next_title, context.getString(R.string.widget_up_next_empty))
-                    setTextViewText(R.id.widget_next_artist, "")
+                    MusicWidgetHub.setStyledText(this, R.id.widget_next_title, context.getString(R.string.widget_up_next_empty), if (compact) 10f else 11.5f)
+                    MusicWidgetHub.setStyledText(this, R.id.widget_next_artist, "", if (compact) 8.5f else 9.5f)
                     MusicWidgetHub.openAppIntent(context, REQ_OPEN)?.let { open ->
                         setOnClickPendingIntent(R.id.widget_next_section, open)
                     }
                 }
 
-                // Lyrics section.
-                setTextViewText(R.id.widget_lyric_current, currentLyric)
+                // Active lyric line.
+                MusicWidgetHub.setStyledText(this, R.id.widget_lyric_current, currentLyric, if (compact) 10f else 12f)
 
                 if (!compact) {
-                    setTextViewText(R.id.widget_subtitle, WidgetFormat.formatArtistAndAlbum(s.artist, s.album))
+                    MusicWidgetHub.setStyledText(this, R.id.widget_subtitle, WidgetFormat.formatArtistAndAlbum(s.artist, s.album), 11f)
+                    MusicWidgetHub.setStyledText(this, R.id.widget_up_next_header, context.getString(R.string.widget_up_next_label), 9f)
+                    MusicWidgetHub.setStyledText(this, R.id.widget_lyrics_header, context.getString(R.string.widget_lyrics_label), 9f)
+
                     setOnClickPendingIntent(
                         R.id.widget_previous,
                         MusicWidgetHub.broadcastIntent(context, DashboardWidget::class.java, MusicWidgetHub.ACTION_PREVIOUS, REQ_PREV),
@@ -144,34 +164,55 @@ class DashboardWidget : AppWidgetProvider() {
                     } else {
                         setImageViewResource(R.id.widget_next_cover, R.mipmap.ic_launcher)
                     }
-                    if (next2 != null && next2.title.isNotBlank()) {
-                        val line = if (next2.artist.isNotBlank()) "2. ${next2.title} · ${next2.artist}" else "2. ${next2.title}"
-                        setTextViewText(R.id.widget_next2_line, line)
-                        setViewVisibility(R.id.widget_next2_line, View.VISIBLE)
-                    } else {
-                        setViewVisibility(R.id.widget_next2_line, View.GONE)
+
+                    // Tracks 2..5 — each row taps to skip straight to that queued track.
+                    EXTRA_QUEUE_ROWS.forEachIndexed { idx, rowIds ->
+                        val qIndex = idx + 1
+                        val entry = upcoming.getOrNull(qIndex)
+                        if (entry != null && entry.title.isNotBlank()) {
+                            setViewVisibility(rowIds.rowId, View.VISIBLE)
+                            MusicWidgetHub.setStyledText(this, rowIds.numId, (qIndex + 1).toString(), 10f)
+                            MusicWidgetHub.setStyledText(this, rowIds.titleId, entry.title, 10.5f)
+                            MusicWidgetHub.setStyledText(this, rowIds.artistId, entry.artist, 9f)
+                            setOnClickPendingIntent(
+                                rowIds.rowId,
+                                MusicWidgetHub.broadcastIntent(
+                                    context,
+                                    DashboardWidget::class.java,
+                                    MusicWidgetHub.skipActionForIndex(qIndex),
+                                    REQ_SKIP_BASE + qIndex,
+                                ),
+                            )
+                        } else {
+                            setViewVisibility(rowIds.rowId, View.GONE)
+                        }
                     }
 
+                    // Surrounding 6 lyric lines (prev2, prev, next, next2, next3, next4) filling the card cleanly.
                     val showSurrounding = showLyrics && s.lyrics.current.isNotBlank() && !s.ad
-                    if (showSurrounding && s.lyrics.prev.isNotBlank()) {
-                        setTextViewText(R.id.widget_lyric_prev, s.lyrics.prev)
-                        setViewVisibility(R.id.widget_lyric_prev, View.VISIBLE)
-                    } else {
-                        setViewVisibility(R.id.widget_lyric_prev, View.GONE)
-                    }
-                    if (showSurrounding && s.lyrics.next.isNotBlank()) {
-                        setTextViewText(R.id.widget_lyric_next, s.lyrics.next)
-                        setViewVisibility(R.id.widget_lyric_next, View.VISIBLE)
-                    } else {
-                        setViewVisibility(R.id.widget_lyric_next, View.GONE)
-                    }
+                    bindLyricLine(this, R.id.widget_lyric_prev2, s.lyrics.prev2, 9.5f, showSurrounding)
+                    bindLyricLine(this, R.id.widget_lyric_prev, s.lyrics.prev, 10f, showSurrounding)
+                    bindLyricLine(this, R.id.widget_lyric_next, s.lyrics.next, 10f, showSurrounding)
+                    bindLyricLine(this, R.id.widget_lyric_next2, s.lyrics.next2, 9.5f, showSurrounding)
+                    bindLyricLine(this, R.id.widget_lyric_next3, s.lyrics.next3, 9.5f, showSurrounding)
+                    bindLyricLine(this, R.id.widget_lyric_next4, s.lyrics.next4, 9.5f, showSurrounding)
                 }
 
                 MusicWidgetHub.openAppIntent(context, REQ_OPEN)?.let { open ->
                     setOnClickPendingIntent(R.id.widget_root, open)
                     setOnClickPendingIntent(R.id.widget_header_section, open)
                     setOnClickPendingIntent(R.id.widget_lyrics_section, open)
+                    if (!compact) setOnClickPendingIntent(R.id.widget_next_container, open)
                 }
+            }
+        }
+
+        private fun bindLyricLine(views: RemoteViews, id: Int, text: String, baseSp: Float, show: Boolean) {
+            if (show && text.isNotBlank()) {
+                MusicWidgetHub.setStyledText(views, id, text, baseSp)
+                views.setViewVisibility(id, View.VISIBLE)
+            } else {
+                views.setViewVisibility(id, View.GONE)
             }
         }
     }

@@ -14,6 +14,10 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Shader
 import android.os.SystemClock
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.TypefaceSpan
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import app.myspoti.engine.R
@@ -47,12 +51,25 @@ object MusicWidgetHub {
     const val ACTION_TOGGLE = "app.myspoti.widget.ACTION_TOGGLE"
     const val ACTION_NEXT = "app.myspoti.widget.ACTION_NEXT"
     const val ACTION_SKIP_UP_NEXT = "app.myspoti.widget.ACTION_SKIP_UP_NEXT"
+    const val ACTION_SKIP_UP_NEXT_1 = "app.myspoti.widget.ACTION_SKIP_UP_NEXT_1"
+    const val ACTION_SKIP_UP_NEXT_2 = "app.myspoti.widget.ACTION_SKIP_UP_NEXT_2"
+    const val ACTION_SKIP_UP_NEXT_3 = "app.myspoti.widget.ACTION_SKIP_UP_NEXT_3"
+    const val ACTION_SKIP_UP_NEXT_4 = "app.myspoti.widget.ACTION_SKIP_UP_NEXT_4"
+
+    internal fun skipActionForIndex(index: Int): String = when (index) {
+        0 -> ACTION_SKIP_UP_NEXT
+        1 -> ACTION_SKIP_UP_NEXT_1
+        2 -> ACTION_SKIP_UP_NEXT_2
+        3 -> ACTION_SKIP_UP_NEXT_3
+        else -> ACTION_SKIP_UP_NEXT_4
+    }
 
     private const val COVER_SIZE_PX = 168
     private const val COVER_CORNER_PX = 24f
     private const val NEXT_COVER_SIZE_PX = 96
     private const val NEXT_COVER_CORNER_PX = 16f
     private const val SPOTIFY_QUALITY_RETRIES = 12
+    private const val MAX_UP_NEXT = 5
 
     data class UpNextEntry(
         val title: String,
@@ -76,9 +93,13 @@ object MusicWidgetHub {
         val quality: QualityBadge = QualityBadge.Empty,
         val next: UpNextEntry? = null,
         val next2: UpNextEntry? = null,
+        val nextItems: List<UpNextEntry> = emptyList(),
         val lyrics: LyricWindow = LyricWindow.Empty,
         val lyricsStatus: LyricsStatus = LyricsStatus.IDLE,
-    )
+    ) {
+        fun upcomingList(): List<UpNextEntry> =
+            if (nextItems.isNotEmpty()) nextItems else listOfNotNull(next, next2)
+    }
 
     enum class LyricsStatus { IDLE, LOADING, LOADED, NONE }
 
@@ -101,7 +122,7 @@ object MusicWidgetHub {
 
     fun currentSnapshot(): Snapshot = snapshot
     fun currentCoverBitmap(): Bitmap? = currentCover.takeIf { currentCoverUrl == snapshot.coverUrl }
-    fun nextCoverBitmap(): Bitmap? = nextCover.takeIf { nextCoverUrl == snapshot.next?.coverUrl }
+    fun nextCoverBitmap(): Bitmap? = nextCover.takeIf { nextCoverUrl == snapshot.upcomingList().firstOrNull()?.coverUrl }
 
     internal interface Controls {
         fun isPlaying(): Boolean
@@ -152,13 +173,19 @@ object MusicWidgetHub {
                 controls.next()
                 true
             }
-            ACTION_SKIP_UP_NEXT -> {
-                val target = snapshot.next?.item
-                if (target != null) controls.skipTo(target) else controls.next()
-                true
-            }
+            ACTION_SKIP_UP_NEXT -> skipUpcomingAt(0)
+            ACTION_SKIP_UP_NEXT_1 -> skipUpcomingAt(1)
+            ACTION_SKIP_UP_NEXT_2 -> skipUpcomingAt(2)
+            ACTION_SKIP_UP_NEXT_3 -> skipUpcomingAt(3)
+            ACTION_SKIP_UP_NEXT_4 -> skipUpcomingAt(4)
             else -> false
         }
+    }
+
+    private fun skipUpcomingAt(index: Int): Boolean {
+        val target = snapshot.upcomingList().getOrNull(index)?.item
+        if (target != null) controls.skipTo(target) else controls.next()
+        return true
     }
 
     internal fun setSnapshotForTest(s: Snapshot) {
@@ -185,7 +212,7 @@ object MusicWidgetHub {
         val prev = snapshot
         val trackChanged = uri != prev.uri || title != prev.title || artist != prev.artist
         val trackId = if (ad) "" else WidgetFormat.normalizeTrackId(uri)
-        val upNext = if (ad) emptyList() else queueItems.take(2).map { q ->
+        val upNext = if (ad) emptyList() else queueItems.take(MAX_UP_NEXT).map { q ->
             UpNextEntry(
                 title = q.song.title,
                 artist = q.song.singer,
@@ -232,9 +259,13 @@ object MusicWidgetHub {
             quality = immediateQuality,
             next = next1,
             next2 = next2,
+            nextItems = upNext,
             lyrics = lyricWindow,
             lyricsStatus = lyricsStatus,
         )
+
+        val prevQueueSig = prev.upcomingList().map { Triple(it.title, it.artist, it.coverUrl) }
+        val nextQueueSig = nextState.upcomingList().map { Triple(it.title, it.artist, it.coverUrl) }
 
         val changedVisually = trackChanged ||
             prev.playing != nextState.playing ||
@@ -242,13 +273,8 @@ object MusicWidgetHub {
             prev.album != nextState.album ||
             prev.coverUrl != nextState.coverUrl ||
             prev.quality != nextState.quality ||
-            prev.next?.title != nextState.next?.title ||
-            prev.next?.artist != nextState.next?.artist ||
-            prev.next?.coverUrl != nextState.next?.coverUrl ||
-            prev.next2?.title != nextState.next2?.title ||
-            prev.lyrics.current != nextState.lyrics.current ||
-            prev.lyrics.prev != nextState.lyrics.prev ||
-            prev.lyrics.next != nextState.lyrics.next ||
+            prevQueueSig != nextQueueSig ||
+            prev.lyrics != nextState.lyrics ||
             prev.lyricsStatus != nextState.lyricsStatus
 
         snapshot = nextState
@@ -290,7 +316,7 @@ object MusicWidgetHub {
         val app = appRef ?: return
         val prev = snapshot
         if (prev.ad) return
-        val upNext = queueItems.take(2).map { q ->
+        val upNext = queueItems.take(MAX_UP_NEXT).map { q ->
             UpNextEntry(
                 title = q.song.title,
                 artist = q.song.singer,
@@ -298,15 +324,13 @@ object MusicWidgetHub {
                 item = q,
             )
         }
+        val prevQueueSig = prev.upcomingList().map { Triple(it.title, it.artist, it.coverUrl) }
+        val nextQueueSig = upNext.map { Triple(it.title, it.artist, it.coverUrl) }
+        if (prevQueueSig == nextQueueSig) return
+
         val next1 = upNext.getOrNull(0)
         val next2 = upNext.getOrNull(1)
-        if (prev.next?.title == next1?.title &&
-            prev.next?.artist == next1?.artist &&
-            prev.next?.coverUrl == next1?.coverUrl &&
-            prev.next2?.title == next2?.title
-        ) return
-
-        snapshot = prev.copy(next = next1, next2 = next2)
+        snapshot = prev.copy(next = next1, next2 = next2, nextItems = upNext)
         if (!hasDashboardWidget(app)) return
         renderDashboardOnly(app)
         val nextUrl = next1?.coverUrl
@@ -638,7 +662,8 @@ object MusicWidgetHub {
             return
         }
         views.setViewVisibility(containerId, View.VISIBLE)
-        views.setTextViewText(textId, text)
+        val baseSp = if (compact) 8.5f else 9.0f
+        setStyledText(views, textId, text, baseSp)
         val (bgRes, fgColor) = when (badge.tier) {
             QualityTier.HI_RES -> R.drawable.widget_quality_badge_hires to 0xFFFCD34D.toInt()
             QualityTier.LOSSLESS -> R.drawable.widget_quality_badge_lossless to 0xFF7DD3FC.toInt()
@@ -654,6 +679,24 @@ object MusicWidgetHub {
         } else {
             views.setViewVisibility(iconId, View.GONE)
         }
+    }
+
+    internal fun styledText(text: String): CharSequence {
+        if (text.isEmpty()) return text
+        val font = WidgetPrefs.font
+        if (font == WidgetPrefs.WidgetFont.DEFAULT) return text
+        return SpannableString(text).apply {
+            setSpan(TypefaceSpan(font.family), 0, length, Spanned.SPAN_INCLUSIVE_EXCLUSIVE)
+        }
+    }
+
+    internal fun setStyledText(views: RemoteViews, viewId: Int, text: String, baseSp: Float) {
+        views.setTextViewText(viewId, styledText(text))
+        views.setTextViewTextSize(viewId, TypedValue.COMPLEX_UNIT_SP, baseSp * WidgetPrefs.fontSize.scale)
+    }
+
+    internal fun setScaledTextSize(views: RemoteViews, viewId: Int, baseSp: Float) {
+        views.setTextViewTextSize(viewId, TypedValue.COMPLEX_UNIT_SP, baseSp * WidgetPrefs.fontSize.scale)
     }
 
     internal fun playPauseIcon(playing: Boolean): Int =

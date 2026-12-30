@@ -80,31 +80,45 @@ class WidgetFormatTest {
 
     @Test fun tracksSyncedLyricWindowAndClampsDelay() {
         val lines = listOf(
+            LyricLine(timeMs = 2_000L, text = "Intro line"),
             LyricLine(timeMs = 5_000L, text = "First line"),
             LyricLine(timeMs = 10_000L, text = "Second line"),
             LyricLine(timeMs = 10_200L, text = "Quick third"),
             LyricLine(timeMs = 25_000L, text = "Far fourth"),
+            LyricLine(timeMs = 30_000L, text = "Fifth line"),
+            LyricLine(timeMs = 35_000L, text = "Sixth line"),
+            LyricLine(timeMs = 40_000L, text = "Seventh line"),
         )
         val before = WidgetFormat.activeLyricWindow(lines, synced = true, positionMs = 0L)
         assertEquals(-1, before.activeIndex)
-        assertEquals("First line", before.current)
-        assertEquals(5_000L, before.nextChangeDelayMs)
+        assertEquals("", before.prev2)
+        assertEquals("Intro line", before.current)
+        assertEquals("First line", before.next)
+        assertEquals("Second line", before.next2)
+        assertEquals("Quick third", before.next3)
+        assertEquals("Far fourth", before.next4)
+        assertEquals(2_000L, before.nextChangeDelayMs)
 
         val mid = WidgetFormat.activeLyricWindow(lines, synced = true, positionMs = 10_050L)
-        assertEquals(1, mid.activeIndex)
+        assertEquals(2, mid.activeIndex)
+        assertEquals("Intro line", mid.prev2)
         assertEquals("First line", mid.prev)
         assertEquals("Second line", mid.current)
         assertEquals("Quick third", mid.next)
         assertEquals("Far fourth", mid.next2)
+        assertEquals("Fifth line", mid.next3)
+        assertEquals("Sixth line", mid.next4)
         assertEquals(400L, mid.nextChangeDelayMs)
 
         val tail = WidgetFormat.activeLyricWindow(lines, synced = true, positionMs = 11_000L)
-        assertEquals(2, tail.activeIndex)
+        assertEquals(3, tail.activeIndex)
         assertEquals(5_000L, tail.nextChangeDelayMs)
 
-        val last = WidgetFormat.activeLyricWindow(lines, synced = true, positionMs = 26_000L)
-        assertEquals(3, last.activeIndex)
-        assertEquals("Far fourth", last.current)
+        val last = WidgetFormat.activeLyricWindow(lines, synced = true, positionMs = 41_000L)
+        assertEquals(7, last.activeIndex)
+        assertEquals("Seventh line", last.current)
+        assertEquals("", last.next3)
+        assertEquals("", last.next4)
         assertNull(last.nextChangeDelayMs)
     }
 
@@ -113,10 +127,17 @@ class WidgetFormatTest {
             LyricLine(timeMs = 0L, text = "  "),
             LyricLine(timeMs = 0L, text = "Line A"),
             LyricLine(timeMs = 0L, text = "Line B"),
+            LyricLine(timeMs = 0L, text = "Line C"),
+            LyricLine(timeMs = 0L, text = "Line D"),
+            LyricLine(timeMs = 0L, text = "Line E"),
         )
         val win = WidgetFormat.activeLyricWindow(lines, synced = false, positionMs = 99_000L)
+        assertEquals("", win.prev2)
         assertEquals("Line A", win.current)
         assertEquals("Line B", win.next)
+        assertEquals("Line C", win.next2)
+        assertEquals("Line D", win.next3)
+        assertEquals("Line E", win.next4)
         assertNull(win.nextChangeDelayMs)
     }
 

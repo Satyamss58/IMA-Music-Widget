@@ -632,6 +632,40 @@ fun SettingsScreen(navController: NavController) {
                 checked = com.music.spotui.data.preferences.WidgetPrefs.showCover,
                 onChecked = { com.music.spotui.data.preferences.WidgetPrefs.setShowCover(ctx, it) },
             )
+            val currentWidgetFont = com.music.spotui.data.preferences.WidgetPrefs.font
+            val fontLabelRes = when (currentWidgetFont) {
+                com.music.spotui.data.preferences.WidgetPrefs.WidgetFont.DEFAULT -> R.string.settings_widget_font_default
+                com.music.spotui.data.preferences.WidgetPrefs.WidgetFont.SERIF -> R.string.settings_widget_font_serif
+                com.music.spotui.data.preferences.WidgetPrefs.WidgetFont.MONOSPACE -> R.string.settings_widget_font_monospace
+                com.music.spotui.data.preferences.WidgetPrefs.WidgetFont.CONDENSED -> R.string.settings_widget_font_condensed
+            }
+            Column(
+                Modifier.fillMaxWidth().clickable {
+                    val entries = com.music.spotui.data.preferences.WidgetPrefs.WidgetFont.entries
+                    val next = entries[(entries.indexOf(currentWidgetFont) + 1) % entries.size]
+                    com.music.spotui.data.preferences.WidgetPrefs.setFont(ctx, next)
+                }.padding(horizontal = 20.dp, vertical = 10.dp),
+            ) {
+                Text(stringResource(R.string.settings_widget_font_title), color = AppText, fontSize = 16.sp)
+                Text(stringResource(R.string.settings_widget_font_detail, stringResource(fontLabelRes)), color = AppMuted, fontSize = 12.sp)
+            }
+            val currentWidgetSize = com.music.spotui.data.preferences.WidgetPrefs.fontSize
+            val sizeLabelRes = when (currentWidgetSize) {
+                com.music.spotui.data.preferences.WidgetPrefs.WidgetFontSize.SMALL -> R.string.settings_widget_size_small
+                com.music.spotui.data.preferences.WidgetPrefs.WidgetFontSize.NORMAL -> R.string.settings_widget_size_normal
+                com.music.spotui.data.preferences.WidgetPrefs.WidgetFontSize.LARGE -> R.string.settings_widget_size_large
+                com.music.spotui.data.preferences.WidgetPrefs.WidgetFontSize.XLARGE -> R.string.settings_widget_size_xlarge
+            }
+            Column(
+                Modifier.fillMaxWidth().clickable {
+                    val entries = com.music.spotui.data.preferences.WidgetPrefs.WidgetFontSize.entries
+                    val next = entries[(entries.indexOf(currentWidgetSize) + 1) % entries.size]
+                    com.music.spotui.data.preferences.WidgetPrefs.setFontSize(ctx, next)
+                }.padding(horizontal = 20.dp, vertical = 10.dp),
+            ) {
+                Text(stringResource(R.string.settings_widget_font_size_title), color = AppText, fontSize = 16.sp)
+                Text(stringResource(R.string.settings_widget_font_size_detail, stringResource(sizeLabelRes)), color = AppMuted, fontSize = 12.sp)
+            }
             for ((labelRes, detailRes, cls) in listOf(
                 Triple(R.string.settings_widget_add_mini, R.string.widget_compact_description, com.music.spotui.widget.CompactPlayerWidget::class.java),
                 Triple(R.string.settings_widget_add_bar, R.string.widget_quality_lyrics_description, com.music.spotui.widget.QualityLyricsWidget::class.java),

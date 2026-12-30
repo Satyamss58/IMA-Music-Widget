@@ -1350,6 +1350,40 @@ private fun WidgetsPage(back: () -> Unit) {
                 )
             }
         }
+        val currentFont = com.music.spotui.data.preferences.WidgetPrefs.font
+        immersiveGroup("font", headerRes = R.string.settings_widget_font_title) {
+            for ((font, labelRes) in listOf(
+                com.music.spotui.data.preferences.WidgetPrefs.WidgetFont.DEFAULT to R.string.settings_widget_font_default,
+                com.music.spotui.data.preferences.WidgetPrefs.WidgetFont.SERIF to R.string.settings_widget_font_serif,
+                com.music.spotui.data.preferences.WidgetPrefs.WidgetFont.MONOSPACE to R.string.settings_widget_font_monospace,
+                com.music.spotui.data.preferences.WidgetPrefs.WidgetFont.CONDENSED to R.string.settings_widget_font_condensed,
+            )) {
+                row {
+                    ImmersiveChoiceRow(
+                        stringResource(labelRes),
+                        selected = currentFont == font,
+                        onClick = { com.music.spotui.data.preferences.WidgetPrefs.setFont(ctx, font) },
+                    )
+                }
+            }
+        }
+        val currentSize = com.music.spotui.data.preferences.WidgetPrefs.fontSize
+        immersiveGroup("fontSize", headerRes = R.string.settings_widget_font_size_title) {
+            for ((size, labelRes) in listOf(
+                com.music.spotui.data.preferences.WidgetPrefs.WidgetFontSize.SMALL to R.string.settings_widget_size_small,
+                com.music.spotui.data.preferences.WidgetPrefs.WidgetFontSize.NORMAL to R.string.settings_widget_size_normal,
+                com.music.spotui.data.preferences.WidgetPrefs.WidgetFontSize.LARGE to R.string.settings_widget_size_large,
+                com.music.spotui.data.preferences.WidgetPrefs.WidgetFontSize.XLARGE to R.string.settings_widget_size_xlarge,
+            )) {
+                row {
+                    ImmersiveChoiceRow(
+                        stringResource(labelRes),
+                        selected = currentSize == size,
+                        onClick = { com.music.spotui.data.preferences.WidgetPrefs.setFontSize(ctx, size) },
+                    )
+                }
+            }
+        }
         immersiveGroup("add") {
             for ((labelRes, detailRes, cls) in listOf(
                 Triple(R.string.settings_widget_add_mini, R.string.widget_compact_description, com.music.spotui.widget.CompactPlayerWidget::class.java),

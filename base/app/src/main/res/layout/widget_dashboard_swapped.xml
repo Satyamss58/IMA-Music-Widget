@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Widget 3 (4x2) swapped variant: Lyrics on bottom-left, Up Next on bottom-right. -->
+<!-- Widget 3 (4x2) swapped variant: Lyrics (up to 7 lines) on bottom-left, Up Next (up to 5 songs) on bottom-right. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
@@ -127,7 +127,7 @@
             android:src="@drawable/msp_ic_next" />
     </LinearLayout>
 
-    <!-- Bottom row: Lyrics (left) and Up Next (right) -->
+    <!-- Bottom row: Lyrics (left, up to 7 lines) and Up Next (right, up to 5 tracks) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -147,6 +147,7 @@
             android:padding="8dp">
 
             <TextView
+                android:id="@+id/widget_lyrics_header"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:letterSpacing="0.08"
@@ -157,32 +158,39 @@
                 android:textSize="9sp"
                 android:textStyle="bold" />
 
-            <FrameLayout
+            <TextView
+                android:id="@+id/widget_lyric_prev2"
                 android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1" />
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="#6E6E78"
+                android:textSize="9.5sp"
+                android:visibility="gone" />
 
             <TextView
                 android:id="@+id/widget_lyric_prev"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="#71717A"
-                android:textSize="9.5sp"
+                android:textColor="#9CA3AF"
+                android:textSize="10sp"
                 android:visibility="gone" />
 
             <TextView
                 android:id="@+id/widget_lyric_current"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
-                android:layout_marginBottom="1dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="4dp"
                 android:ellipsize="end"
                 android:maxLines="2"
                 android:text="@string/widget_lyrics_empty"
                 android:textColor="#FFFFFFFF"
-                android:textSize="11.5sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -191,19 +199,47 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="#9CA3AF"
+                android:textColor="#D4D4D8"
+                android:textSize="10sp"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/widget_lyric_next2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="#A1A1AA"
                 android:textSize="9.5sp"
                 android:visibility="gone" />
 
-            <FrameLayout
+            <TextView
+                android:id="@+id/widget_lyric_next3"
                 android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1" />
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="#8A8A94"
+                android:textSize="9.5sp"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/widget_lyric_next4"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="#71717A"
+                android:textSize="9.5sp"
+                android:visibility="gone" />
         </LinearLayout>
 
         <!-- Section 3: Up Next -->
         <LinearLayout
-            android:id="@+id/widget_next_section"
+            android:id="@+id/widget_next_container"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_marginStart="4dp"
@@ -213,6 +249,7 @@
             android:padding="8dp">
 
             <TextView
+                android:id="@+id/widget_up_next_header"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:letterSpacing="0.08"
@@ -223,7 +260,9 @@
                 android:textSize="9sp"
                 android:textStyle="bold" />
 
+            <!-- Track 1 (with cover) -->
             <LinearLayout
+                android:id="@+id/widget_next_section"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
@@ -232,8 +271,8 @@
 
                 <ImageView
                     android:id="@+id/widget_next_cover"
-                    android:layout_width="34dp"
-                    android:layout_height="34dp"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
                     android:background="@drawable/widget_cover_placeholder"
                     android:contentDescription="@null"
                     android:scaleType="centerCrop"
@@ -264,24 +303,193 @@
                         android:ellipsize="end"
                         android:maxLines="1"
                         android:textColor="#A1A1AA"
-                        android:textSize="10sp" />
+                        android:textSize="9.5sp" />
                 </LinearLayout>
             </LinearLayout>
 
-            <FrameLayout
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1" />
-
-            <TextView
-                android:id="@+id/widget_next2_line"
+            <!-- Track 2 -->
+            <LinearLayout
+                android:id="@+id/widget_next_row_1"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:textColor="#8E8E98"
-                android:textSize="9.5sp"
-                android:visibility="gone" />
+                android:layout_marginTop="6dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/widget_next_num_1"
+                    android:layout_width="16dp"
+                    android:layout_height="wrap_content"
+                    android:text="2"
+                    android:textColor="#71717A"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/widget_next_title_1"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textColor="#E4E4E7"
+                        android:textSize="10.5sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/widget_next_artist_1"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textColor="#8E8E98"
+                        android:textSize="9sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Track 3 -->
+            <LinearLayout
+                android:id="@+id/widget_next_row_2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/widget_next_num_2"
+                    android:layout_width="16dp"
+                    android:layout_height="wrap_content"
+                    android:text="3"
+                    android:textColor="#71717A"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/widget_next_title_2"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textColor="#E4E4E7"
+                        android:textSize="10.5sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/widget_next_artist_2"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textColor="#8E8E98"
+                        android:textSize="9sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Track 4 -->
+            <LinearLayout
+                android:id="@+id/widget_next_row_3"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/widget_next_num_3"
+                    android:layout_width="16dp"
+                    android:layout_height="wrap_content"
+                    android:text="4"
+                    android:textColor="#71717A"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/widget_next_title_3"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textColor="#E4E4E7"
+                        android:textSize="10.5sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/widget_next_artist_3"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textColor="#8E8E98"
+                        android:textSize="9sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Track 5 -->
+            <LinearLayout
+                android:id="@+id/widget_next_row_4"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/widget_next_num_4"
+                    android:layout_width="16dp"
+                    android:layout_height="wrap_content"
+                    android:text="5"
+                    android:textColor="#71717A"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/widget_next_title_4"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textColor="#E4E4E7"
+                        android:textSize="10.5sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/widget_next_artist_4"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textColor="#8E8E98"
+                        android:textSize="9sp" />
+                </LinearLayout>
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

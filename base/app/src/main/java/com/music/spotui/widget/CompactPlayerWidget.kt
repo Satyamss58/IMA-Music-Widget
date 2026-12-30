@@ -49,8 +49,8 @@ class CompactPlayerWidget : AppWidgetProvider() {
             s: MusicWidgetHub.Snapshot,
             bmp: android.graphics.Bitmap?,
         ): RemoteViews = RemoteViews(context.packageName, R.layout.widget_compact_player).apply {
-            setTextViewText(R.id.widget_title, s.title.ifBlank { context.getString(R.string.app_name) })
-            setTextViewText(R.id.widget_artist, s.artist)
+            MusicWidgetHub.setStyledText(this, R.id.widget_title, s.title.ifBlank { context.getString(R.string.app_name) }, 11f)
+            MusicWidgetHub.setStyledText(this, R.id.widget_artist, s.artist, 9f)
             if (bmp != null) {
                 setImageViewBitmap(R.id.widget_cover, bmp)
             } else {

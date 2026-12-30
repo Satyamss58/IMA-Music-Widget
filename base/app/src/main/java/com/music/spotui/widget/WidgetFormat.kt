@@ -22,10 +22,13 @@ data class QualityBadge(
 }
 
 data class LyricWindow(
+    val prev2: String = "",
     val prev: String = "",
     val current: String = "",
     val next: String = "",
     val next2: String = "",
+    val next3: String = "",
+    val next4: String = "",
     val activeIndex: Int = -1,
     val nextChangeDelayMs: Long? = null,
 ) {
@@ -200,10 +203,13 @@ internal object WidgetFormat {
             val nonBlank = lines.map { it.text.trim() }.filter { it.isNotBlank() }
             if (nonBlank.isEmpty()) return LyricWindow.Empty
             return LyricWindow(
+                prev2 = "",
                 prev = "",
                 current = nonBlank[0],
                 next = nonBlank.getOrElse(1) { "" },
                 next2 = nonBlank.getOrElse(2) { "" },
+                next3 = nonBlank.getOrElse(3) { "" },
+                next4 = nonBlank.getOrElse(4) { "" },
                 activeIndex = 0,
                 nextChangeDelayMs = null,
             )
@@ -219,22 +225,28 @@ internal object WidgetFormat {
         fun textAt(i: Int): String = lines.getOrNull(i)?.text?.trim().orEmpty()
 
         val activeText = if (idx >= 0) textAt(idx) else ""
-        // Before the first timed line, show upcoming line cleanly as preview instead of blank.
+        // Before the first timed line, show upcoming lines cleanly as preview instead of blank.
         return if (idx < 0) {
             LyricWindow(
+                prev2 = "",
                 prev = "",
                 current = textAt(0),
                 next = textAt(1),
                 next2 = textAt(2),
+                next3 = textAt(3),
+                next4 = textAt(4),
                 activeIndex = -1,
                 nextChangeDelayMs = delay,
             )
         } else {
             LyricWindow(
+                prev2 = textAt(idx - 2),
                 prev = textAt(idx - 1),
                 current = activeText,
                 next = textAt(idx + 1),
                 next2 = textAt(idx + 2),
+                next3 = textAt(idx + 3),
+                next4 = textAt(idx + 4),
                 activeIndex = idx,
                 nextChangeDelayMs = delay,
             )
