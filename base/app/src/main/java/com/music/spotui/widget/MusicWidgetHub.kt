@@ -103,15 +103,37 @@ object MusicWidgetHub {
     fun currentCoverBitmap(): Bitmap? = currentCover.takeIf { currentCoverUrl == snapshot.coverUrl }
     fun nextCoverBitmap(): Bitmap? = nextCover.takeIf { nextCoverUrl == snapshot.next?.coverUrl }
 
+    internal interface Controls {
+        fun isPlaying(): Boolean
+        fun play()
+        fun pause()
+        fun next()
+        fun previous()
+        fun skipTo(item: SongPlayer.QueueItem)
+    }
+
+    internal var controls: Controls = object : Controls {
+        override fun isPlaying(): Boolean = SongPlayer.isPlaying()
+        override fun play() = SongPlayer.play(by = "widget")
+        override fun pause() = SongPlayer.pause(by = "widget")
+        override fun next() = SongPlayer.next(by = "widget")
+        override fun previous() = SongPlayer.previous(by = "widget")
+        override fun skipTo(item: SongPlayer.QueueItem) = SongPlayer.skipTo(item)
+    }
+
     fun handleAction(context: Context, intent: Intent): Boolean {
         return when (intent.action) {
+            Intent.ACTION_MY_PACKAGE_REPLACED -> {
+                forceRefresh(context)
+                true
+            }
             ACTION_PREVIOUS -> {
-                SongPlayer.previous(by = "widget")
+                controls.previous()
                 true
             }
             ACTION_TOGGLE -> {
-                val nowPlaying = SongPlayer.isPlaying()
-                if (nowPlaying) SongPlayer.pause(by = "widget") else SongPlayer.play(by = "widget")
+                val nowPlaying = controls.isPlaying()
+                if (nowPlaying) controls.pause() else controls.play()
                 // Optimistic toggle so the button icon reacts immediately.
                 val prev = snapshot
                 if (prev.playing == nowPlaying) {
@@ -127,16 +149,20 @@ object MusicWidgetHub {
                 true
             }
             ACTION_NEXT -> {
-                SongPlayer.next(by = "widget")
+                controls.next()
                 true
             }
             ACTION_SKIP_UP_NEXT -> {
                 val target = snapshot.next?.item
-                if (target != null) SongPlayer.skipTo(target) else SongPlayer.next(by = "widget")
+                if (target != null) controls.skipTo(target) else controls.next()
                 true
             }
             else -> false
         }
+    }
+
+    internal fun setSnapshotForTest(s: Snapshot) {
+        snapshot = s
     }
 
     /** Called from [SongPlayer.pushNotification] whenever track metadata, state, or position changes. */
@@ -326,26 +352,26 @@ object MusicWidgetHub {
         }
     }
 
-    private fun resolveImmediateQuality(context: Context): QualityBadge? {
+    private fun resolveImmediateQuality(context: Context): QualityBadge? = runCatching {
         if (SongPlayer.routing) {
-            return QualityBadge(
+            return@runCatching QualityBadge(
                 label = context.getString(R.string.player_badge_lossless),
                 shortLabel = "Lossless",
                 tier = QualityTier.LOSSLESS,
                 showLosslessIcon = true,
             )
         }
-        if (!LocalPlayer.active.value) return null
-        val localTrack = LocalPlayer.current() ?: return null
+        if (!LocalPlayer.active.value) return@runCatching null
+        val localTrack = LocalPlayer.current() ?: return@runCatching null
         if (localTrack.uri.scheme == ExtensionAudio.SCHEME) {
             val trackId = localTrack.uri.lastPathSegment.orEmpty()
-            val stream = ExtensionAudio.streamOf(trackId) ?: return QualityBadge(
+            val stream = ExtensionAudio.streamOf(trackId) ?: return@runCatching QualityBadge(
                 label = context.getString(R.string.player_badge_lossless),
                 shortLabel = "Lossless",
                 tier = QualityTier.LOSSLESS,
                 showLosslessIcon = true,
             )
-            return WidgetFormat.classifyExtensionQuality(
+            return@runCatching WidgetFormat.classifyExtensionQuality(
                 codec = stream.codec,
                 mimeType = stream.mimeType,
                 bitDepth = stream.bitDepth,
@@ -361,7 +387,7 @@ object MusicWidgetHub {
         val ext = offline?.file?.substringAfterLast('.', "")
             ?: localTrack.uri.lastPathSegment?.substringAfterLast('.', "")
         val bps = fmt?.bitrate?.takeIf { it > 0 } ?: fmt?.averageBitrate?.takeIf { it > 0 } ?: 0
-        return WidgetFormat.classifyLocalFormatQuality(
+        WidgetFormat.classifyLocalFormatQuality(
             mimeType = fmt?.sampleMimeType,
             codec = fmt?.codecs,
             bitrateBps = bps,
@@ -369,7 +395,7 @@ object MusicWidgetHub {
             fileExt = ext,
             downloadedLabel = context.getString(R.string.player_source_downloaded),
         )
-    }
+    }.getOrNull()
 
     private fun fetchSpotifyQuality(app: Context, uri: String) {
         qualityJob?.cancel()

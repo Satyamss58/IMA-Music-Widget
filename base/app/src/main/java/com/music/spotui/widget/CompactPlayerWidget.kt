@@ -13,7 +13,6 @@ import app.myspoti.engine.R
 class CompactPlayerWidget : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
-        render(context, manager, ids)
         MusicWidgetHub.onWidgetUpdated(context)
     }
 
@@ -42,29 +41,34 @@ class CompactPlayerWidget : AppWidgetProvider() {
         fun render(context: Context, manager: AppWidgetManager, ids: IntArray) {
             val s = MusicWidgetHub.currentSnapshot()
             val bmp = if (com.music.spotui.data.preferences.WidgetPrefs.showCover) MusicWidgetHub.currentCoverBitmap() else null
-            val views = RemoteViews(context.packageName, R.layout.widget_compact_player).apply {
-                setTextViewText(R.id.widget_title, s.title.ifBlank { context.getString(R.string.app_name) })
-                setTextViewText(R.id.widget_artist, s.artist)
-                if (bmp != null) {
-                    setImageViewBitmap(R.id.widget_cover, bmp)
-                } else {
-                    setImageViewResource(R.id.widget_cover, R.mipmap.ic_launcher)
-                }
-                setImageViewResource(R.id.widget_play, MusicWidgetHub.playPauseIcon(s.playing))
-                setInt(R.id.widget_play, "setColorFilter", DARK_ICON_TINT)
-                setOnClickPendingIntent(
-                    R.id.widget_play,
-                    MusicWidgetHub.broadcastIntent(context, CompactPlayerWidget::class.java, MusicWidgetHub.ACTION_TOGGLE, REQ_PLAY),
-                )
-                setOnClickPendingIntent(
-                    R.id.widget_next,
-                    MusicWidgetHub.broadcastIntent(context, CompactPlayerWidget::class.java, MusicWidgetHub.ACTION_NEXT, REQ_NEXT),
-                )
-                MusicWidgetHub.openAppIntent(context, REQ_OPEN)?.let { open ->
-                    setOnClickPendingIntent(R.id.widget_root, open)
-                }
+            manager.updateAppWidget(ids, buildViews(context, s, bmp))
+        }
+
+        internal fun buildViews(
+            context: Context,
+            s: MusicWidgetHub.Snapshot,
+            bmp: android.graphics.Bitmap?,
+        ): RemoteViews = RemoteViews(context.packageName, R.layout.widget_compact_player).apply {
+            setTextViewText(R.id.widget_title, s.title.ifBlank { context.getString(R.string.app_name) })
+            setTextViewText(R.id.widget_artist, s.artist)
+            if (bmp != null) {
+                setImageViewBitmap(R.id.widget_cover, bmp)
+            } else {
+                setImageViewResource(R.id.widget_cover, R.mipmap.ic_launcher)
             }
-            manager.updateAppWidget(ids, views)
+            setImageViewResource(R.id.widget_play, MusicWidgetHub.playPauseIcon(s.playing))
+            setInt(R.id.widget_play, "setColorFilter", DARK_ICON_TINT)
+            setOnClickPendingIntent(
+                R.id.widget_play,
+                MusicWidgetHub.broadcastIntent(context, CompactPlayerWidget::class.java, MusicWidgetHub.ACTION_TOGGLE, REQ_PLAY),
+            )
+            setOnClickPendingIntent(
+                R.id.widget_next,
+                MusicWidgetHub.broadcastIntent(context, CompactPlayerWidget::class.java, MusicWidgetHub.ACTION_NEXT, REQ_NEXT),
+            )
+            MusicWidgetHub.openAppIntent(context, REQ_OPEN)?.let { open ->
+                setOnClickPendingIntent(R.id.widget_root, open)
+            }
         }
     }
 }

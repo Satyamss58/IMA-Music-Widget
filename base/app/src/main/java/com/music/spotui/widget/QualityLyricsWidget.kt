@@ -17,7 +17,6 @@ import app.myspoti.engine.R
 class QualityLyricsWidget : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
-        render(context, manager, ids)
         MusicWidgetHub.onWidgetUpdated(context)
     }
 
@@ -62,7 +61,7 @@ class QualityLyricsWidget : AppWidgetProvider() {
             manager.updateAppWidget(ids, views)
         }
 
-        private fun buildViews(
+        internal fun buildViews(
             context: Context,
             s: MusicWidgetHub.Snapshot,
             cover: android.graphics.Bitmap?,
