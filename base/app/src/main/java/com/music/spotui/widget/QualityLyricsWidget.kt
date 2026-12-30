@@ -90,7 +90,7 @@ class QualityLyricsWidget : AppWidgetProvider() {
                     containerId = R.id.widget_quality_pill,
                     iconId = R.id.widget_quality_icon,
                     textId = R.id.widget_quality_text,
-                    compact = !wide,
+                    compact = true,
                 )
                 setImageViewResource(R.id.widget_play, MusicWidgetHub.playPauseIcon(s.playing))
                 setInt(R.id.widget_play, "setColorFilter", DARK_ICON_TINT)
