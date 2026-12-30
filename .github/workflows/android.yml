@@ -23,6 +23,11 @@ on:
         required: false
         default: "1.3.2"
         type: string
+      publish_release:
+        description: "Publish debug APKs as a GitHub pre-release"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -111,10 +116,12 @@ jobs:
             Debug APK build from branch `${{ github.ref_name }}` (commit `${{ github.sha }}`).
 
             Includes:
-            - Fixed `1×1 Mini` and `4×2 Dashboard` widgets (replaced disallowed `<View>` spacers with `<FrameLayout>` + added `MY_PACKAGE_REPLACED` auto-refresh)
+            - 4×2 Dashboard widget fills empty space with up to **5 tappable Up Next songs** and **7 synced lyric lines**
+            - **Widget font** (`Default`, `Serif`, `Monospace`, `Condensed`) and **Widget font size** (`Small`, `Normal`, `Large`, `Extra large`) in Home screen widgets settings (Classic & Immersive)
+            - Fixed `1×1 Mini` and `4×2 Dashboard` widgets (`<FrameLayout>` spacers + `MY_PACKAGE_REPLACED` auto-refresh)
             - Fixed `2×1 / 4×1 Quality & Lyrics` duplicate artist line
-            - Home screen widgets settings page (in both Classic Display/Appearance and Immersive Settings)
-            - Robolectric `RemoteViews.apply()` + widget control dispatch tests passed
+            - Note: Android home screen widgets (`RemoteViews`) cannot intercept horizontal swipe gestures because launchers use horizontal swipes to flip home screen pages; tap Previous/Next or any Up Next row to change songs.
+            - All changes are scoped to widgets and widget settings only (in-app player UI untouched).
 
             Install `app-arm64-v8a-debug.apk` (or `app-universal-debug.apk`).
           files: base/app/build/outputs/apk/debug/*.apk
