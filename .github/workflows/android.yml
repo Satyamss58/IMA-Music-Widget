@@ -17,11 +17,12 @@ on:
         options:
           - release-dev
           - debug
-      publish_release:
-        description: "Publish debug APKs as a GitHub pre-release"
+          - release-tv-silent
+      tv_version:
+        description: "Version for silent TV APK build"
         required: false
-        default: false
-        type: boolean
+        default: "1.3.2"
+        type: string
 
 permissions:
   contents: read
@@ -32,7 +33,7 @@ defaults:
 
 jobs:
   build:
-    if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+    if: ${{ !startsWith(github.ref, 'refs/tags/v') && !(github.event_name == 'workflow_dispatch' && inputs.build_type == 'release-tv-silent') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -252,3 +253,60 @@ jobs:
               git push origin main
             fi
           fi
+
+  silent_tv_release:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_type == 'release-tv-silent' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: "platforms;android-37.0 build-tools;36.0.0"
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Signing material
+        env:
+          MYSPOTI_KEYSTORE_BASE64: ${{ secrets.MYSPOTI_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$MYSPOTI_KEYSTORE_BASE64" || { echo "::error::MYSPOTI_KEYSTORE_BASE64 secret missing"; exit 1; }
+          mkdir -p keystore
+          printf '%s' "$MYSPOTI_KEYSTORE_BASE64" | base64 --decode > keystore/release.keystore
+          chmod 600 keystore/release.keystore
+      - name: Restore debug keystore
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$DEBUG_KEYSTORE_BASE64" ]; then
+            mkdir -p "$HOME/.android"
+            printf '%s' "$DEBUG_KEYSTORE_BASE64" | base64 --decode > "$HOME/.android/debug.keystore"
+          fi
+      - name: Build signed TV APK for existing release
+        env:
+          MYSPOTI_KEYSTORE: ${{ github.workspace }}/base/keystore/release.keystore
+          MYSPOTI_KEYSTORE_PASSWORD: ${{ secrets.MYSPOTI_KEYSTORE_PASSWORD }}
+          MYSPOTI_KEY_ALIAS: ${{ secrets.MYSPOTI_KEY_ALIAS }}
+          MYSPOTI_KEY_PASSWORD: ${{ secrets.MYSPOTI_KEY_PASSWORD }}
+        run: |
+          VERSION="${{ inputs.tv_version }}"
+          IFS=. read -r MAJOR MINOR PATCH <<< "$VERSION"
+          VERSION_CODE="$((10#$MAJOR * 100000 + 10#$MINOR * 1000 + 10#$PATCH))"
+          ./gradlew assembleRelease :app:collectApks \
+            --max-workers=2 \
+            -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g" \
+            -Dkotlin.daemon.jvmargs="-Xmx4g" \
+            -Pkotlin.daemon.jvmargs="-Xmx4g" \
+            -PappVersionName="$VERSION" \
+            -PappVersionCode="$VERSION_CODE" \
+            -PupdateRepo="$GITHUB_REPOSITORY"
+          TV_APK="app/build/release-apks/IMA-${VERSION}-TV.apk"
+          test -f "$TV_APK" || { ls -la app/build/release-apks/; exit 1; }
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$TV_APK"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$TV_APK" | grep "package: name='app.revera.aa'"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ima-silent-tv-apk
+          path: base/app/build/release-apks/IMA-*-TV.apk
+          retention-days: 1
